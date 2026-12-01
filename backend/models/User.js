@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
+const BCRYPT_SALT_ROUNDS = 12;
+const BCRYPT_HASH_REGEX = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -23,6 +26,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Please provide a password'],
       minlength: [6, 'Password must be at least 6 characters'],
+      select: false,
     },
     role: {
       type: String,
@@ -59,18 +63,29 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Hash password before saving if modified
+// Check whether a string is already a valid bcrypt hash
+userSchema.statics.isBcryptHash = function (value) {
+  return typeof value === 'string' && BCRYPT_HASH_REGEX.test(value);
+};
+
+// Hash password before saving if modified and not already a bcrypt hash
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
     return next();
   }
-  const salt = await bcrypt.genSalt(10);
+  if (BCRYPT_HASH_REGEX.test(this.password)) {
+    return next();
+  }
+  const salt = await bcrypt.genSalt(BCRYPT_SALT_ROUNDS);
   this.password = await bcrypt.hash(this.password, salt);
   next();
 });
 
-// Compare password method
+// Compare submitted plaintext password against stored bcrypt hash
 userSchema.methods.comparePassword = async function (enteredPassword) {
+  if (!enteredPassword || !this.password) {
+    return false;
+  }
   return await bcrypt.compare(enteredPassword, this.password);
 };
 

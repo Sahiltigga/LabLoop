@@ -1,9 +1,43 @@
 /**
  * LabLoop Native Fetch API Service
- * Standardized client for REST communication (Academic Checkpoint 04)
+ * Supports in-memory JWT access tokens, HttpOnly refresh token cookies,
+ * single-flight automatic token refresh on 401, and standard error parsing.
  */
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+// Endpoints that must never trigger automatic token refresh on 401
+const AUTH_NO_REFRESH_ENDPOINTS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/logout',
+];
+
+// In-memory access token storage (never stored in localStorage/sessionStorage)
+let inMemoryAccessToken = null;
+let refreshInFlightPromise = null;
+let authHandlers = {
+  onTokenRefreshed: null,
+  onAuthFailure: null,
+};
+
+export const setAccessToken = (token) => {
+  inMemoryAccessToken = token || null;
+};
+
+export const getAccessToken = () => inMemoryAccessToken;
+
+export const clearAccessToken = () => {
+  inMemoryAccessToken = null;
+};
+
+export const setAuthHandlers = ({ onTokenRefreshed, onAuthFailure }) => {
+  authHandlers = {
+    onTokenRefreshed: onTokenRefreshed || null,
+    onAuthFailure: onAuthFailure || null,
+  };
+};
 
 /**
  * Helper to build query parameter strings safely
@@ -19,34 +53,103 @@ const buildQueryString = (params = {}) => {
   return queryString ? `?${queryString}` : '';
 };
 
+const parseResponseBody = async (response) => {
+  const contentType = response.headers.get('content-type');
+  if (contentType && contentType.includes('application/json')) {
+    return await response.json();
+  }
+  const text = await response.text();
+  return { message: text };
+};
+
 /**
- * Base fetch wrapper with JWT authentication header and standard error parsing
+ * Single-flight refresh call: concurrent expired requests await the same
+ * refresh operation instead of triggering multiple token rotations.
+ */
+export const refreshSessionOnce = async () => {
+  if (refreshInFlightPromise) {
+    return refreshInFlightPromise;
+  }
+
+  refreshInFlightPromise = (async () => {
+    const response = await fetch(`${BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+    });
+
+    const data = await parseResponseBody(response);
+
+    if (!response.ok || !data?.accessToken) {
+      clearAccessToken();
+      const err = new Error(
+        data?.message || 'Session expired. Please sign in again.'
+      );
+      err.status = response.status;
+      throw err;
+    }
+
+    setAccessToken(data.accessToken);
+    if (authHandlers.onTokenRefreshed) {
+      authHandlers.onTokenRefreshed(data.accessToken, data.user);
+    }
+    return data;
+  })();
+
+  try {
+    return await refreshInFlightPromise;
+  } finally {
+    refreshInFlightPromise = null;
+  }
+};
+
+/**
+ * Base fetch wrapper with JWT Authorization header, credentialed cookies,
+ * automatic single-flight refresh on 401, and standard error parsing.
  */
 const request = async (endpoint, options = {}) => {
-  const token = localStorage.getItem('labloop_token');
+  const { _retry = false, headers: customHeaders = {}, ...restOptions } = options;
 
   const headers = {
     'Content-Type': 'application/json',
     Accept: 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(options.headers || {}),
+    ...(inMemoryAccessToken
+      ? { Authorization: `Bearer ${inMemoryAccessToken}` }
+      : {}),
+    ...customHeaders,
   };
 
   const config = {
-    ...options,
+    ...restOptions,
+    credentials: 'include',
     headers,
   };
 
   try {
     const response = await fetch(`${BASE_URL}${endpoint}`, config);
 
-    let data;
-    const contentType = response.headers.get('content-type');
-    if (contentType && contentType.includes('application/json')) {
-      data = await response.json();
-    } else {
-      data = { message: await response.text() };
+    // Attempt automatic silent refresh once on 401 for protected endpoints
+    const isAuthBypassEndpoint = AUTH_NO_REFRESH_ENDPOINTS.some((path) =>
+      endpoint.startsWith(path)
+    );
+
+    if (response.status === 401 && !_retry && !isAuthBypassEndpoint) {
+      try {
+        await refreshSessionOnce();
+        return await request(endpoint, { ...options, _retry: true });
+      } catch (refreshErr) {
+        clearAccessToken();
+        if (authHandlers.onAuthFailure) {
+          authHandlers.onAuthFailure();
+        }
+        throw refreshErr;
+      }
     }
+
+    const data = await parseResponseBody(response);
 
     if (!response.ok) {
       const errorMessage =
@@ -77,19 +180,19 @@ export const api = {
   post: (endpoint, body) =>
     request(endpoint, {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     }),
 
   put: (endpoint, body) =>
     request(endpoint, {
       method: 'PUT',
-      body: JSON.stringify(body),
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     }),
 
   patch: (endpoint, body) =>
     request(endpoint, {
       method: 'PATCH',
-      body: body ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     }),
 
   delete: (endpoint) =>
@@ -99,4 +202,3 @@ export const api = {
 };
 
 export default api;
-

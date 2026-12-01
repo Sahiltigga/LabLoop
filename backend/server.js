@@ -4,42 +4,76 @@ const dotenv = require('dotenv');
 // Load environment variables before any other imports
 dotenv.config({ path: path.join(__dirname, '.env') });
 
+// Fail fast if critical JWT secrets are missing
+if (!process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET) {
+  console.error(
+    '[Server Error] Missing JWT_ACCESS_SECRET or JWT_REFRESH_SECRET in environment variables.'
+  );
+  process.exit(1);
+}
+
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const connectDB = require('./config/db');
+const { apiRateLimiter } = require('./middleware/rateLimiters');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
 
-// Body Parser Middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Trust single proxy hop only in production (prevents arbitrary X-Forwarded-For spoofing)
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
 
-// CORS Middleware
-const allowedOrigins = [
-  process.env.CLIENT_URL || 'http://localhost:5173',
-  'http://localhost:3000',
-  'http://127.0.0.1:5173',
-];
+// Body & Cookie Parser Middleware
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+// Strict Origin-Matched CORS Middleware (required for HttpOnly credentialed cookies)
+const configuredOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const allowedOrigins =
+  process.env.NODE_ENV === 'production'
+    ? configuredOrigins
+    : Array.from(
+        new Set([
+          ...configuredOrigins,
+          'http://localhost:5173',
+          'http://127.0.0.1:5173',
+          'http://localhost:5174',
+          'http://127.0.0.1:5174',
+        ])
+      );
 
 app.use(
   cors({
     origin: function (origin, callback) {
+      // Allow non-browser / same-origin requests with no Origin header (e.g., curl, server tests)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.indexOf(origin) !== -1 || process.env.NODE_ENV !== 'production') {
+      if (allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
       return callback(new Error('CORS policy: Access denied from this origin.'));
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
+
+// General API Rate Limiter registered before all /api routes (100 req / 15 min per IP)
+app.use('/api', apiRateLimiter);
 
 // Root & Health check endpoints
 app.get('/', (req, res) => {
   res.status(200).json({
     message: 'LabLoop API is running',
-    version: '1.0.0',
+    version: '1.1.0',
     service: 'LabLoop REST API Engine',
   });
 });
@@ -80,7 +114,9 @@ const startServer = async () => {
       const User = require('./models/User');
       const count = await User.countDocuments();
       if (count === 0) {
-        console.log('[LabLoop Server] Empty database detected. Auto-seeding initial demonstration data...');
+        console.log(
+          '[LabLoop Server] Empty database detected. Auto-seeding initial demonstration data...'
+        );
         const seedDatabase = require('./scripts/seed');
         await seedDatabase();
       }

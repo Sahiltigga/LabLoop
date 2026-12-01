@@ -82,8 +82,8 @@ Aggregates reservation requests and rejections across departments to highlight h
 | **State & API Client** | Context API, Native Fetch API | Global auth/notification state, HTTP REST communication |
 | **Backend** | Node.js, Express.js | REST API server, routing, controllers |
 | **Database** | MongoDB Atlas, Mongoose v8 | Persistent document storage, schema validation |
-| **Authentication** | JSON Web Tokens (JWT), bcryptjs | Secure password hashing, tokenized authorization |
-| **Configuration** | dotenv, CORS | Environment isolation, origin security |
+| **Authentication & Security** | Dual JWT (Access + Refresh), bcryptjs (cost 12), `cookie-parser`, `express-rate-limit` | In-memory access tokens, HttpOnly SHA-256 rotated refresh cookies, brute-force & API rate limiting |
+| **Configuration** | dotenv, CORS | Environment isolation, credentialed origin security |
 
 ---
 
@@ -343,10 +343,18 @@ Verify your `backend/.env` file:
 PORT=5000
 NODE_ENV=development
 MONGO_URI=mongodb://localhost:27017/labloop_db
-JWT_SECRET=labloop_academic_jwt_secret_key_2026_mca_project
+JWT_ACCESS_SECRET=your_generated_64_byte_access_secret
+JWT_REFRESH_SECRET=your_different_64_byte_refresh_secret
+ACCESS_TOKEN_EXPIRES=10m
+REFRESH_TOKEN_EXPIRES=7d
 CLIENT_URL=http://localhost:5173
 ```
-*(If you have a MongoDB Atlas connection string, paste it as `MONGO_URI`. If left blank or default, the server automatically starts an in-memory database for immediate demonstration!)*
+*(If you have a MongoDB Atlas connection string, paste it as `MONGO_URI`. If unavailable, the server automatically falls back to local MongoDB or cached in-memory MongoDB for immediate demonstration.)*
+
+Verify password hashes for existing users (idempotent audit/migration):
+```bash
+node backend/scripts/migratePasswords.js
+```
 
 ### Step 3: Seed the Database with Realistic Demonstration Data
 Run the database seed script:
@@ -434,10 +442,12 @@ For quick demonstration during academic evaluations, the login page features **1
 ## 11. REST API Documentation
 
 ### Authentication & Users
-- `POST /api/auth/register` – Register a new user account.
-- `POST /api/auth/login` – Authenticate user and receive JWT bearer token.
+- `POST /api/auth/register` – Register a new user account (hashes password with bcrypt cost 12, sets HttpOnly refresh cookie, returns accessToken).
+- `POST /api/auth/login` – Authenticate user (rate-limited: 5 attempts / 15 min), verify bcrypt hash, issue 10m accessToken + 7d HttpOnly refresh cookie.
+- `POST /api/auth/refresh` – Rotate HttpOnly refresh token atomically (rate-limited: 20 req / 15 min) with reuse detection, returning a new accessToken.
+- `POST /api/auth/logout` – Revoke current refresh token session in MongoDB and clear the HttpOnly cookie.
 - `GET /api/auth/me` – Retrieve authenticated user profile (Protected).
-- `PUT /api/auth/profile` – Update user profile and change password (Protected).
+- `PUT /api/auth/profile` – Update user profile, re-hash new password with bcrypt, and revoke prior refresh sessions (Protected).
 - `GET /api/users` – List all institutional users with role filters (Admin).
 - `GET /api/users/technicians` – List available lab technicians for assignment.
 
@@ -509,7 +519,13 @@ cd backend
 node scripts/testSuite.js
 ```
 
-### Verified Test Scenarios
+### End-to-End & Security Verification Commands
+Run the 24-scenario operational suite and the 37-check JWT/Refresh/Rate-Limit/bcrypt security suite:
+```bash
+cd backend
+node scripts/testSuite.js
+node scripts/authSecurityTest.js
+```
 
 ```text
 ============================================================

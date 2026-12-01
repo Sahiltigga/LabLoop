@@ -7,18 +7,23 @@ const notFound = (req, res, next) => {
 
 // Centralized Error Handling Middleware
 const errorHandler = (err, req, res, next) => {
-  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  let statusCode = res.statusCode && res.statusCode !== 200 ? res.statusCode : 500;
   let message = err.message || 'Internal Server Error';
+
+  // CORS origin rejection
+  if (message.startsWith('CORS policy:')) {
+    statusCode = 403;
+  }
 
   // Mongoose invalid ObjectId error
   if (err.name === 'CastError') {
     statusCode = 400;
-    message = `Resource not found with invalid ID: ${err.value}`;
+    message = `Invalid identifier format for ${err.path || 'resource'}.`;
   }
 
   // Mongoose duplicate key error
   if (err.code === 11000) {
-    statusCode = 400;
+    statusCode = 409;
     const field = Object.keys(err.keyValue || {})[0] || 'field';
     message = `Duplicate value entered for ${field}. Please use another value.`;
   }
@@ -42,12 +47,14 @@ const errorHandler = (err, req, res, next) => {
     message = 'Authentication token has expired. Please log in again.';
   }
 
+  if (statusCode >= 500) {
+    console.error(`[Server Error] ${req.method} ${req.originalUrl}: ${err.message}`);
+  }
+
   res.status(statusCode).json({
     success: false,
-    message,
-    stack: process.env.NODE_ENV === 'production' ? null : err.stack,
+    message: statusCode >= 500 ? 'Internal server error. Please try again later.' : message,
   });
 };
 
 module.exports = { notFound, errorHandler };
-
