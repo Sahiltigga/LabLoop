@@ -60,7 +60,7 @@ const seedDatabase = async () => {
       departments[item.code] = await Department.findOneAndUpdate(
         { code: item.code },
         { $set: item },
-        { new: true, upsert: true, runValidators: true }
+        { returnDocument: 'after', upsert: true, runValidators: true }
       );
     }
     console.log(`[Seed] Synced ${Object.keys(departments).length} academic departments.`);
@@ -98,7 +98,7 @@ const seedDatabase = async () => {
       const lab = await Laboratory.findOneAndUpdate(
         { laboratoryCode: item.laboratoryCode },
         { $set: item },
-        { new: true, upsert: true, runValidators: true }
+        { returnDocument: 'after', upsert: true, runValidators: true }
       );
       laboratories[item.laboratoryCode] = lab;
 
@@ -281,7 +281,7 @@ const seedDatabase = async () => {
       equipmentMap[item.equipmentCode] = await Equipment.findOneAndUpdate(
         { equipmentCode: item.equipmentCode },
         { $set: item },
-        { new: true, upsert: true, runValidators: true }
+        { returnDocument: 'after', upsert: true, runValidators: true }
       );
     }
     console.log(`[Seed] Synced ${Object.keys(equipmentMap).length} mandatory equipment records.`);

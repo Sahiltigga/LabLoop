@@ -215,7 +215,7 @@ const refreshAccessToken = async (req, res, next) => {
         expiresAt: { $gt: now },
       },
       { $set: { revokedAt: now } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!claimedToken) {
