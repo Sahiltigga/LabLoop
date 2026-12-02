@@ -6,6 +6,7 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
   const mongoUri = process.env.MONGO_URI;
+  const isProduction = process.env.NODE_ENV === 'production';
 
   // Sanitize URI helper to never leak password/credentials in logs
   const getSanitizedHost = (uri) => {
@@ -21,24 +22,53 @@ const connectDB = async () => {
   };
 
   try {
-    if (mongoUri && !mongoUri.includes('<db_password>') && !mongoUri.includes('<password>')) {
+    const hasPlaceholder =
+      !mongoUri ||
+      mongoUri.includes('<db_password>') ||
+      mongoUri.includes('<password>') ||
+      mongoUri.includes('YOUR_PASSWORD');
+
+    if (isProduction) {
+      if (hasPlaceholder) {
+        throw new Error(
+          'Valid MONGO_URI environment variable is required in production (Render).'
+        );
+      }
+
+      const conn = await mongoose.connect(mongoUri, {
+        dbName: 'labloop_db',
+        serverSelectionTimeoutMS: 10000,
+      });
+      console.log(
+        `[Database] MongoDB Atlas Connected Successfully to: ${getSanitizedHost(mongoUri)}`
+      );
+      console.log(`[Database] Active Database: ${conn.connection.name}`);
+      return conn;
+    }
+
+    if (!hasPlaceholder) {
       try {
         const conn = await mongoose.connect(mongoUri, {
           dbName: 'labloop_db',
           serverSelectionTimeoutMS: 5000,
         });
-        console.log(`[Database] MongoDB Atlas Connected Successfully to: ${getSanitizedHost(mongoUri)}`);
+        console.log(
+          `[Database] MongoDB Atlas Connected Successfully to: ${getSanitizedHost(mongoUri)}`
+        );
         console.log(`[Database] Active Database: ${conn.connection.name}`);
         return conn;
       } catch (atlasErr) {
-        console.warn(`[Database Warning] Atlas connection to ${getSanitizedHost(mongoUri)} failed (${atlasErr.message}).`);
+        console.warn(
+          `[Database Warning] Atlas connection to ${getSanitizedHost(mongoUri)} failed (${atlasErr.message}).`
+        );
       }
-    } else if (mongoUri && (mongoUri.includes('<db_password>') || mongoUri.includes('<password>'))) {
-      console.warn('[Database Notice] Atlas connection string in .env contains unreplaced template placeholder <db_password>.');
-      console.warn('[Database Tip] Replace <db_password> with your MongoDB Atlas database user password in backend/.env to connect to your live Atlas cluster.');
+    } else if (mongoUri) {
+      console.warn(
+        '[Database Notice] Atlas connection string in .env contains an unreplaced password placeholder.'
+      );
     }
 
-    // Attempt local MongoDB instance (127.0.0.1:27017/labloop_db)
+    // Attempt local MongoDB instance in development (127.0.0.1:27017/labloop_db)
     const localUri = 'mongodb://127.0.0.1:27017/labloop_db';
     try {
       const conn = await mongoose.connect(localUri, {
@@ -48,11 +78,15 @@ const connectDB = async () => {
       console.log(`[Database] Active Database: ${conn.connection.name}`);
       return conn;
     } catch (localErr) {
-      console.warn(`[Database Warning] Local MongoDB on 27017 unavailable (${localErr.message}).`);
+      console.warn(
+        `[Database Warning] Local MongoDB on 27017 unavailable (${localErr.message}).`
+      );
     }
 
-    // In-memory fallback for zero-dependency execution
-    console.warn('[Database Fallback] Starting MongoMemoryServer for immediate local execution...');
+    // In-memory fallback for zero-dependency local development execution
+    console.warn(
+      '[Database Fallback] Starting MongoMemoryServer for immediate local execution...'
+    );
     const { MongoMemoryServer } = require('mongodb-memory-server');
     const mongod = await MongoMemoryServer.create({
       binary: {

@@ -2,6 +2,9 @@
   "name": "labloop",
   "version": "1.0.0",
   "description": "LabLoop - Intelligent Laboratory Resource Sharing & Utilization Management System",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "server": "node backend/server.js",
     "client": "npm --prefix frontend run dev",

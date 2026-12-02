@@ -4,7 +4,9 @@
  * single-flight automatic token refresh on 401, and standard error parsing.
  */
 
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const BASE_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+).replace(/\/+$/, '');
 
 // Endpoints that must never trigger automatic token refresh on 401
 const AUTH_NO_REFRESH_ENDPOINTS = [

@@ -1,7 +1,7 @@
 const path = require('path');
 const dotenv = require('dotenv');
 
-// Load environment variables before any other imports
+// Load environment variables from .env in local development (Render injects process.env directly)
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 // Fail fast if critical JWT secrets are missing
@@ -15,13 +15,14 @@ if (!process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET) {
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const { apiRateLimiter } = require('./middleware/rateLimiters');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
 
-// Trust single proxy hop only in production (prevents arbitrary X-Forwarded-For spoofing)
+// Trust single proxy hop on Render / reverse proxies (prevents X-Forwarded-For spoofing)
 if (process.env.NODE_ENV === 'production') {
   app.set('trust proxy', 1);
 }
@@ -32,30 +33,31 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Strict Origin-Matched CORS Middleware (required for HttpOnly credentialed cookies)
+const normalizeOrigin = (url) => url.trim().replace(/\/+$/, '');
 const configuredOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
-  .map((o) => o.trim())
+  .map(normalizeOrigin)
   .filter(Boolean);
 
 const allowedOrigins =
   process.env.NODE_ENV === 'production'
     ? configuredOrigins
     : Array.from(
-        new Set([
-          ...configuredOrigins,
-          'http://localhost:5173',
-          'http://127.0.0.1:5173',
-          'http://localhost:5174',
-          'http://127.0.0.1:5174',
-        ])
-      );
+      new Set([
+        ...configuredOrigins,
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+        'http://localhost:5174',
+        'http://127.0.0.1:5174',
+      ])
+    );
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow non-browser / same-origin requests with no Origin header (e.g., curl, server tests)
+      // Allow non-browser / server-to-server requests with no Origin header (e.g., Render health checks, curl)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin)) {
+      if (allowedOrigins.includes(normalizeOrigin(origin))) {
         return callback(null, true);
       }
       return callback(new Error('CORS policy: Access denied from this origin.'));
@@ -66,10 +68,7 @@ app.use(
   })
 );
 
-// General API Rate Limiter registered before all /api routes (100 req / 15 min per IP)
-app.use('/api', apiRateLimiter);
-
-// Root & Health check endpoints
+// Root & Render Health Check endpoints (mounted before rate limiter so platform probes never hit 429)
 app.get('/', (req, res) => {
   res.status(200).json({
     message: 'LabLoop API is running',
@@ -79,12 +78,17 @@ app.get('/', (req, res) => {
 });
 
 app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    status: 'online',
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? 'online' : 'degraded',
+    database: dbReady ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString(),
     service: 'LabLoop REST API Engine',
   });
 });
+
+// General API Rate Limiter registered before protected/public /api resource routes
+app.use('/api', apiRateLimiter);
 
 // Mount Routes
 app.use('/api/auth', require('./routes/authRoutes'));
@@ -124,7 +128,7 @@ const startServer = async () => {
       console.warn('[LabLoop Server] Auto-seed check notice:', seedErr.message);
     }
 
-    const server = app.listen(PORT, () => {
+    const server = app.listen(PORT, '0.0.0.0', () => {
       console.log(`[LabLoop Server] Running on port ${PORT}`);
       console.log(`[LabLoop API] Base URL: http://localhost:${PORT}/api`);
     });
