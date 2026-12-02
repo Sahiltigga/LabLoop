@@ -364,11 +364,11 @@ const seedDatabase = async () => {
     console.log(`Bookings    : ${finalCounts.bookings}`);
     console.log(`Maintenance : ${finalCounts.maintenance}`);
     console.log('------------------------------------------------------------');
-    console.log('Role Credentials for Testing:');
-    console.log('  Admin     : admin@labloop.edu       | Password@123');
-    console.log('  Faculty   : faculty.cse@labloop.edu | Password@123');
-    console.log('  Student   : student@labloop.edu     | Password@123');
-    console.log('  Technician: technician@labloop.edu  | Password@123');
+    console.log('Role Credentials: Check project documentation for demo passwords.');
+    console.log('  Admin     : admin@labloop.edu');
+    console.log('  Faculty   : faculty.cse@labloop.edu');
+    console.log('  Student   : student@labloop.edu');
+    console.log('  Technician: technician@labloop.edu');
     console.log('============================================================\n');
 
     return finalCounts;
