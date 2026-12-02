@@ -78,9 +78,13 @@ app.get('/', (req, res) => {
 });
 
 app.get('/health', (req, res) => {
-  res.status(200).json({
-    status: 'OK',
-    message: 'LabLoop backend is running',
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? 'OK' : 'degraded',
+    database: dbReady ? 'connected' : 'disconnected',
+    message: dbReady
+      ? 'LabLoop backend is running'
+      : 'LabLoop backend is waiting for MongoDB',
   });
 });
 

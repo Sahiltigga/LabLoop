@@ -57,8 +57,8 @@ const connectDB = async () => {
       return conn;
     } catch (err) {
       console.error(`[Database Error] Atlas authentication/connection failed: ${err.message}`);
-      console.error('[Database Error] Production deployment requires valid MongoDB Atlas credentials. Exiting.');
-      process.exit(1);
+      console.error('[Database Error] Production deployment requires valid MongoDB Atlas credentials.');
+      throw err;
     }
   }
 
