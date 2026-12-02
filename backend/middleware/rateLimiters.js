@@ -39,6 +39,7 @@ const refreshRateLimiter = rateLimit({
  * General API Rate Limiter
  * Window: 15 minutes | Max: 100 requests per IP
  * Protects REST endpoints from automated abuse without blocking normal app usage.
+ * Skips OPTIONS requests to allow CORS preflight.
  */
 const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -46,6 +47,7 @@ const apiRateLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   handler: buildRateLimitHandler('Too many API requests. Please try again later.'),
+  skip: (req) => req.method === 'OPTIONS',
 });
 
 module.exports = {

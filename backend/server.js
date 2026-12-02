@@ -77,6 +77,13 @@ app.get('/', (req, res) => {
   });
 });
 
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    message: 'LabLoop backend is running',
+  });
+});
+
 app.get('/api/health', (req, res) => {
   const dbReady = mongoose.connection.readyState === 1;
   res.status(dbReady ? 200 : 503).json({
@@ -113,19 +120,21 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    // Auto-seed if empty database
-    try {
-      const User = require('./models/User');
-      const count = await User.countDocuments();
-      if (count === 0) {
-        console.log(
-          '[LabLoop Server] Empty database detected. Auto-seeding initial demonstration data...'
-        );
-        const seedDatabase = require('./scripts/seed');
-        await seedDatabase();
+    // Auto-seed if empty database (disabled in production by default, enable with AUTO_SEED=true)
+    if (process.env.AUTO_SEED === 'true') {
+      try {
+        const User = require('./models/User');
+        const count = await User.countDocuments();
+        if (count === 0) {
+          console.log(
+            '[LabLoop Server] Empty database detected. Auto-seeding initial demonstration data...'
+          );
+          const seedDatabase = require('./scripts/seed');
+          await seedDatabase();
+        }
+      } catch (seedErr) {
+        console.warn('[LabLoop Server] Auto-seed check notice:', seedErr.message);
       }
-    } catch (seedErr) {
-      console.warn('[LabLoop Server] Auto-seed check notice:', seedErr.message);
     }
 
     const server = app.listen(PORT, '0.0.0.0', () => {

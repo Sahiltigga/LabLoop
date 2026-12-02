@@ -69,16 +69,15 @@ userSchema.statics.isBcryptHash = function (value) {
 };
 
 // Hash password before saving if modified and not already a bcrypt hash
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
   if (!this.isModified('password')) {
-    return next();
+    return;
   }
   if (BCRYPT_HASH_REGEX.test(this.password)) {
-    return next();
+    return;
   }
   const salt = await bcrypt.genSalt(BCRYPT_SALT_ROUNDS);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
 // Compare submitted plaintext password against stored bcrypt hash
