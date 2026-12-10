@@ -5,6 +5,7 @@ import StatusBadge from '../components/StatusBadge';
 import { AnalyticsSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import analyticsService from '../services/analyticsService';
+import { useTheme } from '../context/ThemeContext';
 import {
   BarChart,
   Bar,
@@ -32,6 +33,7 @@ import {
 } from 'lucide-react';
 
 export const Analytics = () => {
+  const { isDark } = useTheme();
   const [dashboardStats, setDashboardStats] = useState(null);
   const [departmentData, setDepartmentData] = useState([]);
   const [trendData, setTrendData] = useState([]);
@@ -104,6 +106,16 @@ export const Analytics = () => {
 
   const underutilizedList = equipmentUtilization.filter((e) => e.isUnderutilized);
 
+  const chartGridColor = isDark ? '#334155' : '#f1f5f9';
+  const chartTickColor = isDark ? '#94a3b8' : '#64748b';
+  const chartTooltipStyle = {
+    backgroundColor: isDark ? '#0f172a' : '#1e293b',
+    borderRadius: '12px',
+    color: '#f8fafc',
+    border: isDark ? '1px solid #334155' : 'none',
+    fontSize: '12px',
+  };
+
   return (
     <AppLayout pageTitle="Utilization Analytics & Reporting">
       {error && <ErrorMessage message={error} onRetry={fetchAnalytics} />}
@@ -111,10 +123,10 @@ export const Analytics = () => {
       {/* Header Info */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
             Institutional Laboratory Utilization Engine
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Automated utilization scoring derived dynamically from real session logs, equipment availability, and downtime.
           </p>
         </div>
@@ -182,13 +194,13 @@ export const Analytics = () => {
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {/* Department Comparison Bar Chart */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs">
+        <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 shadow-2xs labloop-theme-surface">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">
                 Department Utilization Comparison
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Average equipment utilization % by department
               </p>
             </div>
@@ -197,30 +209,30 @@ export const Analytics = () => {
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={departmentData} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} />
                 <XAxis
                   dataKey="departmentCode"
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: chartTickColor }}
+                  axisLine={{ stroke: chartGridColor }}
+                  tickLine={{ stroke: chartGridColor }}
                 />
                 <YAxis
                   unit="%"
                   domain={[0, 100]}
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: chartTickColor }}
+                  axisLine={{ stroke: chartGridColor }}
+                  tickLine={{ stroke: chartGridColor }}
                 />
                 <Tooltip
                   formatter={(val) => [`${val}%`, 'Avg Utilization']}
                   labelFormatter={(code) => `Department: ${code}`}
-                  contentStyle={{
-                    backgroundColor: '#1e293b',
-                    borderRadius: '12px',
-                    color: '#fff',
-                    border: 'none',
-                    fontSize: '12px',
-                  }}
+                  contentStyle={chartTooltipStyle}
+                  itemStyle={{ color: '#f8fafc' }}
+                  labelStyle={{ color: '#cbd5e1' }}
                 />
                 <Bar
                   dataKey="averageUtilization"
-                  fill="#2563EB"
+                  fill={isDark ? '#3B82F6' : '#2563EB'}
                   radius={[8, 8, 0, 0]}
                   isAnimationActive={!prefersReducedMotion}
                   animationDuration={550}
@@ -232,13 +244,13 @@ export const Analytics = () => {
         </div>
 
         {/* Monthly Booking Trends Line Chart */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs">
+        <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 shadow-2xs labloop-theme-surface">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">
                 Historical Monthly Booking Trends
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Total vs approved reservation requests
               </p>
             </div>
@@ -247,24 +259,35 @@ export const Analytics = () => {
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} />
+                <XAxis
+                  dataKey="month"
+                  tick={{ fontSize: 11, fill: chartTickColor }}
+                  axisLine={{ stroke: chartGridColor }}
+                  tickLine={{ stroke: chartGridColor }}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: chartTickColor }}
+                  axisLine={{ stroke: chartGridColor }}
+                  tickLine={{ stroke: chartGridColor }}
+                />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#1e293b',
-                    borderRadius: '12px',
-                    color: '#fff',
-                    border: 'none',
+                  contentStyle={chartTooltipStyle}
+                  itemStyle={{ color: '#f8fafc' }}
+                  labelStyle={{ color: '#cbd5e1' }}
+                />
+                <Legend
+                  wrapperStyle={{
                     fontSize: '12px',
+                    paddingTop: '10px',
+                    color: chartTickColor,
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
                 <Line
                   type="monotone"
                   dataKey="totalBookings"
                   name="Total Requests"
-                  stroke="#2563EB"
+                  stroke={isDark ? '#60A5FA' : '#2563EB'}
                   strokeWidth={2.5}
                   dot={{ r: 4 }}
                   isAnimationActive={!prefersReducedMotion}
@@ -291,11 +314,11 @@ export const Analytics = () => {
       {/* Status Distribution & Underutilized Table */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         {/* Pie Chart */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs">
-          <h3 className="font-bold text-slate-900 text-base mb-1">
+        <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 shadow-2xs labloop-theme-surface">
+          <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base mb-1">
             Equipment Operational Breakdown
           </h3>
-          <p className="text-xs text-slate-500 mb-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
             Current status of institutional resources
           </p>
 
@@ -320,13 +343,8 @@ export const Analytics = () => {
                 </Pie>
                 <Tooltip
                   formatter={(val, name) => [val, name]}
-                  contentStyle={{
-                    backgroundColor: '#1e293b',
-                    borderRadius: '12px',
-                    color: '#fff',
-                    border: 'none',
-                    fontSize: '12px',
-                  }}
+                  contentStyle={chartTooltipStyle}
+                  itemStyle={{ color: '#f8fafc' }}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -340,30 +358,30 @@ export const Analytics = () => {
                     className="w-2.5 h-2.5 rounded-full"
                     style={{ backgroundColor: entry.color }}
                   />
-                  <span className="text-slate-600">{entry.name}</span>
+                  <span className="text-slate-600 dark:text-slate-300">{entry.name}</span>
                 </div>
-                <span className="font-bold text-slate-900">{entry.value}</span>
+                <span className="font-bold text-slate-900 dark:text-slate-100">{entry.value}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Underutilized Assets Table */}
-        <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col justify-between">
+        <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 shadow-2xs flex flex-col justify-between labloop-theme-surface">
           <div>
             <div className="flex items-center space-x-2 mb-1">
-              <AlertTriangle className="w-4 h-4 text-amber-500" />
-              <h3 className="font-bold text-slate-900 text-base">
+              <AlertTriangle className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+              <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">
                 Detected Underutilized Equipment (&lt; 25%)
               </h3>
             </div>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
               Identified by the Resource Intelligence Engine as high-priority candidates for inter-department sharing
             </p>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-600">
-                <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-400">
+              <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+                <thead className="bg-slate-50 dark:bg-slate-900/60 text-[10px] uppercase font-bold text-slate-400 dark:text-slate-400">
                   <tr>
                     <th className="py-2.5 px-3">Equipment</th>
                     <th className="py-2.5 px-3">Department</th>
@@ -372,12 +390,12 @@ export const Analytics = () => {
                     <th className="py-2.5 px-3">Utilization</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700/80">
                   {underutilizedList.slice(0, 5).map((item) => (
-                    <tr key={item._id} className="hover:bg-slate-50/90 transition-colors duration-150">
-                      <td className="py-2.5 px-3 font-semibold text-slate-800">
+                    <tr key={item._id} className="hover:bg-slate-50/90 dark:hover:bg-slate-700/40 transition-colors duration-150">
+                      <td className="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-200">
                         {item.name}
-                        <span className="block text-[10px] text-slate-400 font-mono">
+                        <span className="block text-[10px] text-slate-400 dark:text-slate-400 font-mono">
                           {item.equipmentCode}
                         </span>
                       </td>
@@ -385,7 +403,7 @@ export const Analytics = () => {
                       <td className="py-2.5 px-3">{item.quantity} units</td>
                       <td className="py-2.5 px-3">{item.actualUsageHours} hrs</td>
                       <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
                           {item.utilizationRate}%
                         </span>
                       </td>

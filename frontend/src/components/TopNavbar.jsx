@@ -6,6 +6,7 @@ import NavigationLinks from './NavigationLinks';
 import NotificationDropdown from './NotificationDropdown';
 import ProfileDropdown from './ProfileDropdown';
 import MobileNavigation from './MobileNavigation';
+import ThemeToggle from './ThemeToggle';
 import { Layers, Menu, X } from 'lucide-react';
 
 export const TopNavbar = () => {
@@ -22,8 +23,8 @@ export const TopNavbar = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 h-16 w-full border-b border-slate-200/80 dark:border-slate-700/80 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md labloop-theme-surface">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left: LabLoop Brand & Logo */}
           <Link
             to={dashboardPath}
@@ -33,10 +34,10 @@ export const TopNavbar = () => {
               <Layers className="h-5 w-5" />
             </div>
             <div className="leading-tight">
-              <span className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-                Lab<span className="text-primary-600">Loop</span>
+              <span className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+                Lab<span className="text-primary-600 dark:text-primary-400">Loop</span>
               </span>
-              <span className="hidden sm:block text-[10px] font-medium text-slate-400 tracking-wide">
+              <span className="hidden sm:block text-[10px] font-medium text-slate-400 dark:text-slate-400 tracking-wide">
                 Resource Platform
               </span>
             </div>
@@ -47,8 +48,9 @@ export const TopNavbar = () => {
             <NavigationLinks role={user?.role} />
           </div>
 
-          {/* Right: Notifications, Profile & Mobile Toggle */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2.5 flex-shrink-0">
+          {/* Right: Theme Toggle, Notifications, Profile & Mobile Toggle */}
+          <div className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
+            <ThemeToggle />
             <NotificationDropdown />
             <ProfileDropdown />
 
@@ -56,7 +58,7 @@ export const TopNavbar = () => {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className="lg:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors labloop-btn-interactive"
+              className="lg:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors labloop-btn-interactive"
               aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isMobileMenuOpen}
             >

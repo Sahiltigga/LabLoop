@@ -75,8 +75,8 @@ export const TechnicianDashboard = () => {
     <AppLayout pageTitle="Technician Maintenance Workbench">
       {error && <ErrorMessage message={error} onRetry={fetchTechnicianData} />}
       {successMsg && (
-        <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
-          <CheckCircle className="w-4 h-4 text-emerald-600" />
+        <div className="mb-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center space-x-2">
+          <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <span>{successMsg}</span>
         </div>
       )}
@@ -125,12 +125,12 @@ export const TechnicianDashboard = () => {
       </div>
 
       {/* Work Orders Queue */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs">
+      <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 shadow-2xs labloop-theme-surface">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-slate-900 text-base">
+          <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">
             Assigned Equipment Maintenance Queue
           </h3>
-          <span className="text-xs text-slate-400 font-medium">
+          <span className="text-xs text-slate-400 dark:text-slate-400 font-medium">
             {activeTickets.length} active tickets
           </span>
         </div>
@@ -140,44 +140,44 @@ export const TechnicianDashboard = () => {
             No maintenance work orders assigned. All campus equipment operational!
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-700/80">
             {tickets.map((t) => (
               <div
                 key={t._id}
-                className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 p-3 rounded-2xl transition-colors"
+                className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-700/40 p-3 rounded-2xl transition-colors"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-slate-900 text-sm">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100 text-sm">
                       {t.issue}
                     </span>
                     <StatusBadge status={t.status} />
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                         t.priority === 'Critical' || t.priority === 'High'
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-slate-100 text-slate-700'
+                          ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300'
+                          : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       Priority: {t.priority}
                     </span>
                   </div>
 
-                  <p className="mt-1 text-xs text-slate-500 font-medium">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-medium">
                     Equipment:{' '}
-                    <span className="text-slate-800 font-semibold">
+                    <span className="text-slate-800 dark:text-slate-200 font-semibold">
                       {t.equipment?.name} ({t.equipment?.equipmentCode})
                     </span>{' '}
                     • Lab: {t.equipment?.laboratory?.name || 'Lab'} (
                     {t.equipment?.laboratory?.location || 'Campus'})
                   </p>
 
-                  <p className="mt-1 text-xs text-slate-600 line-clamp-2">
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
                     {t.description}
                   </p>
 
                   {t.resolutionNotes && (
-                    <p className="mt-1 text-xs text-emerald-700 bg-emerald-50/80 px-2 py-1 rounded-md">
+                    <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-500/15 px-2 py-1 rounded-md">
                       <strong>Resolution:</strong> {t.resolutionNotes}
                     </p>
                   )}
@@ -186,7 +186,7 @@ export const TechnicianDashboard = () => {
                 <div className="flex items-center space-x-2 self-start sm:self-center">
                   <button
                     onClick={() => setSelectedTicket(t)}
-                    className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-semibold transition-colors flex items-center space-x-1 shadow-2xs"
+                    className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-semibold transition-colors flex items-center space-x-1 shadow-2xs labloop-btn-interactive"
                   >
                     <Wrench className="w-3.5 h-3.5" />
                     <span>Update Status</span>

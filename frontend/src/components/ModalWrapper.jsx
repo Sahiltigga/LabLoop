@@ -55,12 +55,12 @@ export const ModalWrapper = ({
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}
-      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 ${
+      className={`fixed inset-0 z-50 overflow-y-auto bg-slate-900/55 dark:bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 ${
         isClosing ? 'labloop-backdrop-exit' : 'labloop-backdrop-enter'
       }`}
     >
       <div
-        className={`bg-white w-full ${maxWidthClass} rounded-2xl shadow-xl border border-slate-200 overflow-hidden ${
+        className={`bg-white dark:bg-slate-800 w-full ${maxWidthClass} rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden labloop-theme-surface ${
           isClosing ? 'labloop-dropdown-exit' : 'labloop-dropdown-enter'
         }`}
       >

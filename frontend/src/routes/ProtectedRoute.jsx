@@ -9,7 +9,7 @@ export const ProtectedRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-bg">
+      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-slate-900 labloop-theme-surface">
         <LoadingSpinner message="Authenticating session..." size="large" />
       </div>
     );

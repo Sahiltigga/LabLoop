@@ -28,12 +28,12 @@ export const ConfirmationModal = ({
     >
       <div className="p-6">
         <div className="flex items-start space-x-3.5">
-          <div className="p-2.5 rounded-full bg-rose-50 text-rose-600 flex-shrink-0">
+          <div className="p-2.5 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex-shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="flex-1">
-            <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-            <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {message}
             </p>
           </div>
@@ -44,7 +44,7 @@ export const ConfirmationModal = ({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-xl labloop-btn-interactive"
+            className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl labloop-btn-interactive"
           >
             Cancel
           </button>

@@ -13,7 +13,7 @@ const AppShellContext = createContext(false);
 export const AppShell = () => {
   return (
     <AppShellContext.Provider value={true}>
-      <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-slate-900 labloop-theme-surface">
         <TopNavbar />
         <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <PageTransition>
@@ -43,7 +43,7 @@ export const AppLayout = ({ children, pageTitle = 'Dashboard' }) => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-slate-900 labloop-theme-surface">
       <TopNavbar />
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <PageTransition>{children}</PageTransition>

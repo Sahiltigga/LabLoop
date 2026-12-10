@@ -56,7 +56,7 @@ export const MobileNavigation = ({ isOpen, onClose }) => {
       <div
         onClick={onClose}
         aria-hidden="true"
-        className={`fixed inset-0 top-16 z-30 bg-slate-900/30 backdrop-blur-[2px] ${
+        className={`fixed inset-0 top-16 z-30 bg-slate-900/30 dark:bg-slate-950/60 backdrop-blur-[2px] ${
           isClosing ? 'labloop-backdrop-exit' : 'labloop-backdrop-enter'
         }`}
       />
@@ -65,22 +65,22 @@ export const MobileNavigation = ({ isOpen, onClose }) => {
       <div
         role="navigation"
         aria-label="Mobile navigation"
-        className={`fixed top-16 left-0 right-0 z-40 bg-white border-b border-slate-200/90 shadow-lg max-h-[calc(100vh-4rem)] overflow-y-auto ${
+        className={`fixed top-16 left-0 right-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200/90 dark:border-slate-700/80 shadow-lg max-h-[calc(100vh-4rem)] overflow-y-auto labloop-theme-surface ${
           isClosing ? 'labloop-dropdown-exit' : 'labloop-slide-down'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-3">
           {/* User / Role Context Header */}
-          <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+          <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
             <div className="min-w-0">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-primary-600">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">
                 {getRoleDisplayName(user?.role)}
               </span>
-              <span className="block text-xs font-semibold text-slate-900 truncate">
+              <span className="block text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                 {user?.department?.name || 'Central Administration'}
               </span>
             </div>
-            <span className="text-[11px] text-slate-400 font-mono truncate ml-2">
+            <span className="text-[11px] text-slate-400 dark:text-slate-400 font-mono truncate ml-2">
               {user?.email}
             </span>
           </div>
@@ -99,13 +99,13 @@ export const MobileNavigation = ({ isOpen, onClose }) => {
                   aria-current={active ? 'page' : undefined}
                   className={`flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-primary-50 text-primary-700 font-semibold border border-primary-200/70'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent'
+                      ? 'bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 font-semibold border border-primary-200/70 dark:border-primary-500/30'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent'
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 flex-shrink-0 ${
-                      active ? 'text-primary-600' : 'text-slate-400'
+                      active ? 'text-primary-600 dark:text-primary-400' : 'text-slate-400 dark:text-slate-500'
                     }`}
                   />
                   <span className="truncate">{item.fullLabel}</span>
@@ -115,14 +115,14 @@ export const MobileNavigation = ({ isOpen, onClose }) => {
           </div>
 
           {/* Profile & Sign Out Actions */}
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
             <NavLink
               to="/profile"
               onClick={onClose}
               className={`flex-1 flex items-center justify-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors ${
                 pathname === '/profile'
-                  ? 'bg-primary-50 text-primary-700 font-semibold border border-primary-200/70'
-                  : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70'
+                  ? 'bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 font-semibold border border-primary-200/70 dark:border-primary-500/30'
+                  : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/70 dark:border-slate-700'
               }`}
             >
               <UserIcon className="w-4 h-4" />
@@ -132,7 +132,7 @@ export const MobileNavigation = ({ isOpen, onClose }) => {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex-1 flex items-center justify-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 transition-colors"
+              className="flex-1 flex items-center justify-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 border border-rose-200/70 dark:border-rose-500/30 transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>

@@ -119,8 +119,8 @@ export const StudentDashboard = () => {
     <AppLayout pageTitle="Student & Researcher Portal">
       {error && <ErrorMessage message={error} onRetry={fetchStudentData} />}
       {successMsg && (
-        <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2">
-          <CheckCircle className="w-4 h-4 text-emerald-600" />
+        <div className="mb-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center space-x-2">
+          <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <span>{successMsg}</span>
         </div>
       )}
@@ -183,29 +183,29 @@ export const StudentDashboard = () => {
       {/* Current Active & Upcoming Bookings */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-slate-900 text-base">
+          <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">
             My Current & Upcoming Reservations
           </h3>
           <Link
             to="/bookings"
-            className="text-xs font-semibold text-primary-600 hover:text-primary-700"
+            className="text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
           >
             Full Booking History
           </Link>
         </div>
 
         {myBookings.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-8 text-center">
-            <Cpu className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <h4 className="font-semibold text-slate-800 text-sm">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 p-8 text-center labloop-theme-surface">
+            <Cpu className="w-8 h-8 text-slate-400 dark:text-slate-500 mx-auto mb-2" />
+            <h4 className="font-semibold text-slate-800 dark:text-slate-100 text-sm">
               No active reservations
             </h4>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-slate-400 dark:text-slate-400 mt-1">
               Explore the cross-department equipment catalog and reserve instruments for your capstone or lab sessions.
             </p>
             <Link
               to="/equipment"
-              className="mt-4 inline-flex items-center space-x-1.5 px-4 py-2 bg-primary-600 text-white rounded-xl text-xs font-semibold hover:bg-primary-700 transition-colors"
+              className="mt-4 inline-flex items-center space-x-1.5 px-4 py-2 bg-primary-600 text-white rounded-xl text-xs font-semibold hover:bg-primary-700 transition-colors labloop-btn-interactive"
             >
               <Cpu className="w-3.5 h-3.5" />
               <span>Explore Equipment</span>
@@ -228,19 +228,19 @@ export const StudentDashboard = () => {
       </div>
 
       {/* Featured Available Equipment */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs">
+      <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 p-6 shadow-2xs labloop-theme-surface">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="font-bold text-slate-900 text-base">
+            <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">
               Available Inter-Department Equipment
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               High-availability assets ready for institutional reservation
             </p>
           </div>
           <Link
             to="/equipment"
-            className="text-xs font-semibold text-primary-600 hover:text-primary-700 flex items-center space-x-1"
+            className="text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 flex items-center space-x-1"
           >
             <span>View Full Catalog</span>
             <ArrowRight className="w-3.5 h-3.5" />

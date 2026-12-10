@@ -10,10 +10,10 @@ export const LoadingSpinner = ({ message = 'Loading data...', size = 'medium' })
   return (
     <div className="flex flex-col items-center justify-center p-6 space-y-3">
       <div
-        className={`${sizeClasses[size]} border-blue-200 border-t-primary-600 rounded-full animate-spin`}
+        className={`${sizeClasses[size]} border-blue-200 dark:border-slate-700 border-t-primary-600 dark:border-t-primary-400 rounded-full animate-spin`}
       />
       {message && (
-        <p className="text-sm font-medium text-slate-500 animate-pulse">
+        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
           {message}
         </p>
       )}

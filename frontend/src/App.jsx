@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { AppShell } from './components/AppLayout';
 import PageTransition from './components/PageTransition';
 
@@ -45,9 +46,10 @@ const RootRedirect = () => {
 
 export const App = () => {
   return (
-    <Router>
-      <AuthProvider>
-        <NotificationProvider>
+    <ThemeProvider>
+      <Router>
+        <AuthProvider>
+          <NotificationProvider>
           <Routes>
             {/* Public Routes */}
             <Route
@@ -156,9 +158,10 @@ export const App = () => {
             {/* 404 Catch-All */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </NotificationProvider>
-      </AuthProvider>
-    </Router>
+          </NotificationProvider>
+        </AuthProvider>
+      </Router>
+    </ThemeProvider>
   );
 };
 
