@@ -24,32 +24,32 @@ export const TopNavbar = () => {
   return (
     <>
       <header className="sticky top-0 z-40 h-16 w-full border-b border-slate-200/80 dark:border-slate-700/80 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md labloop-theme-surface">
-        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sm:gap-6">
           {/* Left: LabLoop Brand & Logo */}
           <Link
             to={dashboardPath}
-            className="flex items-center space-x-2.5 flex-shrink-0 group focus-visible:outline-none"
+            className="flex items-center space-x-3 flex-shrink-0 group focus-visible:outline-none min-w-[180px]"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white shadow-xs transition-transform duration-150 group-hover:scale-[1.03]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white shadow-xs transition-transform duration-150 group-hover:scale-[1.03] flex-shrink-0">
               <Layers className="h-5 w-5" />
             </div>
-            <div className="leading-tight">
-              <span className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+            <div className="leading-tight min-w-0">
+              <span className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate block">
                 Lab<span className="text-primary-600 dark:text-primary-400">Loop</span>
               </span>
-              <span className="hidden sm:block text-[10px] font-medium text-slate-400 dark:text-slate-400 tracking-wide">
+              <span className="hidden sm:block text-[10px] font-medium text-slate-400 dark:text-slate-400 tracking-wide truncate block">
                 Resource Platform
               </span>
             </div>
           </Link>
 
           {/* Center: Desktop Role-Based Navigation */}
-          <div className="flex-1 flex justify-center min-w-0">
+          <div className="flex-1 flex justify-center min-w-0 lg:mx-4">
             <NavigationLinks role={user?.role} />
           </div>
 
           {/* Right: Theme Toggle, Notifications, Profile & Mobile Toggle */}
-          <div className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
+          <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
             <ThemeToggle />
             <NotificationDropdown />
             <ProfileDropdown />

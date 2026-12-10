@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { invalidateUserCache } = require('../middleware/authMiddleware');
 
 // @desc    Get all users (Admin only)
 // @route   GET /api/users
@@ -79,6 +80,9 @@ const updateUser = async (req, res, next) => {
     if (name) user.name = name;
 
     await user.save();
+
+    // Invalidate cache for this user
+    invalidateUserCache(user._id);
 
     const updated = await User.findById(user._id)
       .select('-password')

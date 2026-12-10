@@ -60,7 +60,7 @@ export const NavigationLinks = ({ role }) => {
     <nav
       ref={containerRef}
       aria-label="Primary navigation"
-      className="relative hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-xl p-1 bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 labloop-theme-surface"
+      className="relative hidden lg:flex items-center gap-2 xl:gap-3 rounded-xl p-1.5 bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 labloop-theme-surface"
     >
       {/* Smooth sliding active pill indicator */}
       <span
@@ -89,7 +89,7 @@ export const NavigationLinks = ({ role }) => {
             to={item.path}
             title={item.fullLabel}
             aria-current={active ? 'page' : undefined}
-            className={`relative z-10 inline-flex items-center gap-1.5 rounded-lg px-2.5 xl:px-3 py-1.5 text-xs xl:text-[13px] whitespace-nowrap transition-colors duration-150 ${
+            className={`relative z-10 inline-flex items-center gap-2 rounded-lg px-3 xl:px-4 py-2 text-sm xl:text-base whitespace-nowrap transition-colors duration-150 ${
               active
                 ? 'font-semibold text-primary-700 dark:text-primary-300'
                 : item.accent
@@ -98,7 +98,7 @@ export const NavigationLinks = ({ role }) => {
             }`}
           >
             <Icon
-              className={`w-3.5 h-3.5 xl:w-4 xl:h-4 flex-shrink-0 transition-colors duration-150 ${
+              className={`w-4 h-4 xl:w-5 xl:h-5 flex-shrink-0 transition-colors duration-150 ${
                 active
                   ? 'text-primary-600 dark:text-primary-400'
                   : item.accent

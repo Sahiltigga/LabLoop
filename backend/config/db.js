@@ -45,13 +45,26 @@ const connectDB = async () => {
     throw new Error(msg);
   }
 
+  // Connection options optimized for serverless environments (Render, Vercel, etc.)
+  const connectionOptions = {
+    dbName: 'labloop_db',
+    // Connection pool settings
+    maxPoolSize: 10, // Maintain up to 10 socket connections
+    minPoolSize: 2,  // Keep at least 2 connections open
+    // Timeout settings
+    serverSelectionTimeoutMS: isProduction ? 10000 : 5000,
+    socketTimeoutMS: 45000, // Close sockets after 45s of inactivity
+    // Heartbeat settings
+    heartbeatFrequencyMS: 10000,
+    // Retry settings
+    retryWrites: true,
+    retryReads: true,
+  };
+
   if (isProduction) {
     console.log('[Database] Production mode: attempting MongoDB Atlas connection only...');
     try {
-      const conn = await mongoose.connect(mongoUri, {
-        dbName: 'labloop_db',
-        serverSelectionTimeoutMS: 10000,
-      });
+      const conn = await mongoose.connect(mongoUri, connectionOptions);
       console.log(`[Database] MongoDB Atlas Connected Successfully to: ${actualHost}`);
       console.log(`[Database] Active Database: ${conn.connection.name}`);
       return conn;
@@ -66,10 +79,7 @@ const connectDB = async () => {
 
   if (!hasPlaceholder) {
     try {
-      const conn = await mongoose.connect(mongoUri, {
-        dbName: 'labloop_db',
-        serverSelectionTimeoutMS: 5000,
-      });
+      const conn = await mongoose.connect(mongoUri, connectionOptions);
       console.log(`[Database] MongoDB Atlas Connected Successfully to: ${actualHost}`);
       console.log(`[Database] Active Database: ${conn.connection.name}`);
       return conn;
@@ -81,6 +91,7 @@ const connectDB = async () => {
   const localUri = 'mongodb://127.0.0.1:27017/labloop_db';
   try {
     const conn = await mongoose.connect(localUri, {
+      ...connectionOptions,
       serverSelectionTimeoutMS: 2000,
     });
     console.log(`[Database] Connected to Local MongoDB: ${conn.connection.host}`);

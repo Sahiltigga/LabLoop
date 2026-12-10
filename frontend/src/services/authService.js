@@ -14,7 +14,10 @@ const clearLegacyStorage = () => {
 export const authService = {
   login: async (email, password) => {
     clearLegacyStorage();
+    const perfStart = performance.now();
+    console.debug('[authService] POST /auth/login - starting');
     const data = await api.post('/auth/login', { email, password });
+    console.debug('[authService] POST /auth/login - completed in', performance.now() - perfStart, 'ms');
     const token = data.accessToken || data.token;
     if (token) {
       setAccessToken(token);
@@ -24,7 +27,10 @@ export const authService = {
 
   register: async (userData) => {
     clearLegacyStorage();
+    const perfStart = performance.now();
+    console.debug('[authService] POST /auth/register - starting');
     const data = await api.post('/auth/register', userData);
+    console.debug('[authService] POST /auth/register - completed in', performance.now() - perfStart, 'ms');
     const token = data.accessToken || data.token;
     if (token) {
       setAccessToken(token);
@@ -33,18 +39,32 @@ export const authService = {
   },
 
   refresh: async () => {
-    return await refreshSessionOnce();
+    const perfStart = performance.now();
+    console.debug('[authService] POST /auth/refresh - starting');
+    const res = await refreshSessionOnce();
+    console.debug('[authService] POST /auth/refresh - completed in', performance.now() - perfStart, 'ms');
+    return res;
   },
 
   getMe: async () => {
-    return await api.get('/auth/me');
+    const perfStart = performance.now();
+    console.debug('[authService] GET /auth/me - starting');
+    const res = await api.get('/auth/me');
+    console.debug('[authService] GET /auth/me - completed in', performance.now() - perfStart, 'ms');
+    return res;
   },
 
   updateProfile: async (profileData) => {
-    return await api.put('/auth/profile', profileData);
+    const perfStart = performance.now();
+    console.debug('[authService] PUT /auth/profile - starting');
+    const res = await api.put('/auth/profile', profileData);
+    console.debug('[authService] PUT /auth/profile - completed in', performance.now() - perfStart, 'ms');
+    return res;
   },
 
   logout: async () => {
+    const perfStart = performance.now();
+    console.debug('[authService] POST /auth/logout - starting');
     try {
       await api.post('/auth/logout');
     } catch (err) {
@@ -53,6 +73,7 @@ export const authService = {
       clearAccessToken();
       clearLegacyStorage();
     }
+    console.debug('[authService] POST /auth/logout - completed in', performance.now() - perfStart, 'ms');
   },
 };
 

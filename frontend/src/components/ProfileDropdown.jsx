@@ -73,11 +73,11 @@ export const ProfileDropdown = () => {
         <div className="w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center font-bold text-xs uppercase shadow-2xs ring-2 ring-primary-100 dark:ring-primary-500/30">
           {user?.name ? user.name.charAt(0) : 'U'}
         </div>
-        <div className="hidden sm:block text-left max-w-[120px]">
-          <span className="block text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+        <div className="hidden sm:block text-left">
+          <span className="block text-xs font-semibold text-slate-800 dark:text-slate-100 truncate max-w-[160px]">
             {user?.name || 'Academic User'}
           </span>
-          <span className="block text-[10px] uppercase font-bold text-primary-600 dark:text-primary-400 tracking-wider truncate">
+          <span className="block text-[10px] uppercase font-bold text-primary-600 dark:text-primary-400 tracking-wider truncate max-w-[160px]">
             {user?.role || 'User'}
           </span>
         </div>

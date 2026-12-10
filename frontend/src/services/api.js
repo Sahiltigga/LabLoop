@@ -114,6 +114,7 @@ export const refreshSessionOnce = async () => {
  */
 const request = async (endpoint, options = {}) => {
   const { _retry = false, headers: customHeaders = {}, ...restOptions } = options;
+  const method = restOptions.method || 'GET';
 
   const headers = {
     'Content-Type': 'application/json',
@@ -130,6 +131,9 @@ const request = async (endpoint, options = {}) => {
     headers,
   };
 
+  const perfStart = performance.now();
+  console.debug(`[api] ${method} ${endpoint} - starting`);
+
   try {
     const response = await fetch(`${BASE_URL}${endpoint}`, config);
 
@@ -141,6 +145,7 @@ const request = async (endpoint, options = {}) => {
     if (response.status === 401 && !_retry && !isAuthBypassEndpoint) {
       try {
         await refreshSessionOnce();
+        console.debug(`[api] ${method} ${endpoint} - retry after refresh`);
         return await request(endpoint, { ...options, _retry: true });
       } catch (refreshErr) {
         clearAccessToken();
@@ -152,6 +157,8 @@ const request = async (endpoint, options = {}) => {
     }
 
     const data = await parseResponseBody(response);
+
+    console.debug(`[api] ${method} ${endpoint} - completed in`, performance.now() - perfStart, 'ms', response.ok ? 'OK' : `HTTP ${response.status}`);
 
     if (!response.ok) {
       const errorMessage =
@@ -165,6 +172,7 @@ const request = async (endpoint, options = {}) => {
 
     return data;
   } catch (error) {
+    console.error(`[api] ${method} ${endpoint} - failed after`, performance.now() - perfStart, 'ms', error.message);
     if (error.name === 'TypeError' && error.message.includes('fetch')) {
       console.error('[Fetch API Network Error]: Server might be offline or CORS blocked.');
       throw new Error(

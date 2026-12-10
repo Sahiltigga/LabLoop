@@ -4,10 +4,12 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 
 export const RoleRoute = ({ children, allowedRoles = [] }) => {
-  const { user, loading } = useAuth();
+  const { user, loading, isAuthenticated } = useAuth();
   const location = useLocation();
 
-  if (loading) {
+  // Only show loading spinner if we're authenticated but checking role permissions
+  // The initial auth loading is handled by ProtectedRoute
+  if (loading && isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-slate-900 labloop-theme-surface">
         <LoadingSpinner message="Checking user permissions..." size="large" />

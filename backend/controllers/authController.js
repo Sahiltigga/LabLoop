@@ -10,6 +10,7 @@ const {
   getRefreshCookieOptions,
   getClearRefreshCookieOptions,
 } = require('../utils/tokens');
+const { invalidateUserCache } = require('../middleware/authMiddleware');
 
 const EMAIL_REGEX = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/;
 const SELF_REGISTRATION_ROLES = ['student', 'faculty', 'technician'];
@@ -370,6 +371,9 @@ const updateProfile = async (req, res, next) => {
     }
 
     await user.save();
+
+    // Invalidate cache for this user
+    invalidateUserCache(user._id);
 
     if (passwordUpdated) {
       // Revoke all existing refresh token sessions on password change
