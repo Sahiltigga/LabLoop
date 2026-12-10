@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import AppLayout from '../components/AppLayout';
 import StatusBadge from '../components/StatusBadge';
 import MaintenanceModal from '../components/MaintenanceModal';
-import LoadingSpinner from '../components/LoadingSpinner';
+import ModalWrapper from '../components/ModalWrapper';
+import { ListSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import maintenanceService from '../services/maintenanceService';
 import equipmentService from '../services/equipmentService';
@@ -154,9 +155,7 @@ export const Maintenance = () => {
       {error && <ErrorMessage message={error} onRetry={fetchMaintenance} />}
 
       {loading ? (
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Loading maintenance work orders..." size="large" />
-        </div>
+        <ListSkeleton count={4} />
       ) : tickets.length === 0 ? (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center">
           <Wrench className="w-12 h-12 text-slate-300 mx-auto mb-3" />
@@ -172,7 +171,7 @@ export const Maintenance = () => {
           {tickets.map((t) => (
             <div
               key={t._id}
-              className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="bg-white rounded-2xl border border-slate-200/80 hover:border-slate-300/80 p-5 shadow-2xs hover:shadow-sm labloop-card-enter labloop-card-hover flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -239,59 +238,60 @@ export const Maintenance = () => {
       )}
 
       {/* New Fault Report Modal */}
-      {isNewTicketOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 p-6">
-            <h3 className="text-base font-semibold text-slate-900 mb-4">
-              Select Equipment to Report Fault
-            </h3>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Select Equipment
-                </label>
-                <select
-                  id="targetEquipmentSelect"
-                  className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:outline-none"
-                >
-                  {equipmentList.map((e) => (
-                    <option key={e._id} value={e._id}>
-                      {e.name} ({e.equipmentCode}) - {e.department?.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+      <ModalWrapper
+        isOpen={isNewTicketOpen}
+        onClose={() => setIsNewTicketOpen(false)}
+        maxWidthClass="max-w-lg"
+        ariaLabel="Select Equipment to Report Fault"
+      >
+        <div className="p-6">
+          <h3 className="text-base font-semibold text-slate-900 mb-4">
+            Select Equipment to Report Fault
+          </h3>
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                Select Equipment
+              </label>
+              <select
+                id="targetEquipmentSelect"
+                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 focus:outline-none transition-colors duration-150"
+              >
+                {equipmentList.map((e) => (
+                  <option key={e._id} value={e._id}>
+                    {e.name} ({e.equipmentCode}) - {e.department?.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-              <div className="flex items-center justify-end space-x-2 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setIsNewTicketOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-xl"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const sel = document.getElementById('targetEquipmentSelect');
-                    const chosen = equipmentList.find((e) => e._id === sel.value);
-                    setIsNewTicketOpen(false);
-                    setSelectedTicketForUpdate(null);
-                    // Open standard maintenance modal for chosen equipment
-                    setTimeout(() => {
-                      const triggerModal = document.createElement('div');
-                      setSelectedTicketForUpdate({ equipment: chosen });
-                    }, 50);
-                  }}
-                  className="px-4 py-2 bg-primary-600 text-white rounded-xl text-xs font-semibold hover:bg-primary-700"
-                >
-                  Continue to Form
-                </button>
-              </div>
+            <div className="flex items-center justify-end space-x-2 pt-4">
+              <button
+                type="button"
+                onClick={() => setIsNewTicketOpen(false)}
+                className="px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-xl labloop-btn-interactive"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const sel = document.getElementById('targetEquipmentSelect');
+                  const chosen = equipmentList.find((e) => e._id === sel.value);
+                  setIsNewTicketOpen(false);
+                  setSelectedTicketForUpdate(null);
+                  setTimeout(() => {
+                    setSelectedTicketForUpdate({ equipment: chosen });
+                  }, 50);
+                }}
+                className="px-4 py-2 bg-primary-600 text-white rounded-xl text-xs font-semibold hover:bg-primary-700 labloop-btn-interactive"
+              >
+                Continue to Form
+              </button>
             </div>
           </div>
         </div>
-      )}
+      </ModalWrapper>
 
       {/* Maintenance Update Modal */}
       {selectedTicketForUpdate && (

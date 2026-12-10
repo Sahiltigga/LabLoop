@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import DashboardCard from '../components/DashboardCard';
 import BookingCard from '../components/BookingCard';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { DashboardSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import { useAuth } from '../context/AuthContext';
 import bookingService from '../services/bookingService';
@@ -90,9 +90,7 @@ export const FacultyDashboard = () => {
   if (loading) {
     return (
       <AppLayout pageTitle="Faculty Portal">
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Loading department laboratory management..." size="large" />
-        </div>
+        <DashboardSkeleton kpiCount={3} />
       </AppLayout>
     );
   }
@@ -129,7 +127,7 @@ export const FacultyDashboard = () => {
           <div className="flex items-center space-x-3">
             <Link
               to="/equipment"
-              className="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-xl text-xs font-semibold shadow-xs flex items-center space-x-1.5 transition-all"
+              className="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-xl text-xs font-semibold shadow-xs flex items-center space-x-1.5 labloop-btn-interactive"
             >
               <Cpu className="w-3.5 h-3.5" />
               <span>Manage Equipment</span>
@@ -146,6 +144,7 @@ export const FacultyDashboard = () => {
           subtitle="Requests awaiting your review"
           icon={CalendarCheck}
           color="amber"
+          delayMs={0}
         />
         <DashboardCard
           title="Department Equipment"
@@ -153,6 +152,7 @@ export const FacultyDashboard = () => {
           subtitle={`${availableEqCount} currently available`}
           icon={Cpu}
           color="blue"
+          delayMs={40}
         />
         <DashboardCard
           title="Sharing Opportunities"
@@ -160,6 +160,7 @@ export const FacultyDashboard = () => {
           subtitle="Compatible equipment in other depts"
           icon={Sparkles}
           color="purple"
+          delayMs={80}
         />
       </div>
 

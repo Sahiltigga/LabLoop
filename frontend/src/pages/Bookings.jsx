@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import AppLayout from '../components/AppLayout';
 import BookingCard from '../components/BookingCard';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { CardGridSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import useBookings from '../hooks/useBookings';
 import { useAuth } from '../context/AuthContext';
@@ -120,7 +120,7 @@ export const Bookings = () => {
 
         <button
           onClick={refetch}
-          className="p-2 text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium flex items-center space-x-1.5 self-start sm:self-auto shadow-2xs transition-colors"
+          className="p-2 text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium flex items-center space-x-1.5 self-start sm:self-auto shadow-2xs labloop-btn-interactive"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Refresh</span>
@@ -133,7 +133,7 @@ export const Bookings = () => {
           <button
             key={tab.value}
             onClick={() => setStatusFilter(tab.value)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center space-x-2 ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap labloop-btn-interactive flex items-center space-x-2 ${
               statusFilter === tab.value
                 ? 'bg-primary-600 text-white shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -156,9 +156,7 @@ export const Bookings = () => {
       {error && <ErrorMessage message={error} onRetry={refetch} />}
 
       {loading ? (
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Retrieving laboratory reservations..." size="large" />
-        </div>
+        <CardGridSkeleton count={6} columns={3} />
       ) : bookings.length === 0 ? (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center">
           <CalendarCheck className="w-12 h-12 text-slate-300 mx-auto mb-3" />

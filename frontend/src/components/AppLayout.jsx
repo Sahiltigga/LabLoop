@@ -1,31 +1,55 @@
-import React, { useState } from 'react';
-import Navbar from './Navbar';
-import Sidebar from './Sidebar';
+import React, { createContext, useContext, useEffect } from 'react';
+import { Outlet } from 'react-router-dom';
+import TopNavbar from './TopNavbar';
+import PageTransition from './PageTransition';
 
-export const AppLayout = ({ children, pageTitle = 'Dashboard' }) => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+const AppShellContext = createContext(false);
 
+/**
+ * Persistent authenticated application shell with sticky TopNavbar
+ * and route-transitioned Outlet content. Keeps navigation mounted
+ * across route transitions so active tab indicators animate smoothly.
+ */
+export const AppShell = () => {
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
-      {/* Sidebar */}
-      <Sidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-      />
-
-      {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-y-auto">
-        <Navbar
-          pageTitle={pageTitle}
-          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
-        />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          {children}
+    <AppShellContext.Provider value={true}>
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+        <TopNavbar />
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </main>
       </div>
+    </AppShellContext.Provider>
+  );
+};
+
+/**
+ * Page-level layout wrapper.
+ * When rendered inside AppShell (standard routed pages), sets document title
+ * and passes children through without remounting the TopNavbar.
+ * When rendered standalone, provides the full TopNavbar + main container.
+ */
+export const AppLayout = ({ children, pageTitle = 'Dashboard' }) => {
+  const isInsideShell = useContext(AppShellContext);
+
+  useEffect(() => {
+    document.title = pageTitle ? `${pageTitle} | LabLoop` : 'LabLoop';
+  }, [pageTitle]);
+
+  if (isInsideShell) {
+    return <>{children}</>;
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <TopNavbar />
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <PageTransition>{children}</PageTransition>
+      </main>
     </div>
   );
 };
 
 export default AppLayout;
-

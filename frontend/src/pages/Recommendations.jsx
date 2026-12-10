@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import AppLayout from '../components/AppLayout';
 import RecommendationCard from '../components/RecommendationCard';
 import BookingForm from '../components/BookingForm';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { CardGridSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import recommendationService from '../services/recommendationService';
 import departmentService from '../services/departmentService';
@@ -136,10 +136,10 @@ export const Recommendations = () => {
       </div>
 
       {/* Engine Navigation Tabs */}
-      <div className="flex items-center space-x-2 border-b border-slate-200/80 pb-3 mb-6">
+      <div className="flex items-center space-x-2 overflow-x-auto border-b border-slate-200/80 pb-3 mb-6">
         <button
           onClick={() => setActiveTab('idle')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap labloop-btn-interactive flex items-center space-x-2 ${
             activeTab === 'idle'
               ? 'bg-primary-600 text-white shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -151,7 +151,7 @@ export const Recommendations = () => {
 
         <button
           onClick={() => setActiveTab('matching')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap labloop-btn-interactive flex items-center space-x-2 ${
             activeTab === 'matching'
               ? 'bg-primary-600 text-white shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -163,7 +163,7 @@ export const Recommendations = () => {
 
         <button
           onClick={() => setActiveTab('demand')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap labloop-btn-interactive flex items-center space-x-2 ${
             activeTab === 'demand'
               ? 'bg-primary-600 text-white shadow-2xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -177,9 +177,7 @@ export const Recommendations = () => {
       {error && <ErrorMessage message={error} onRetry={fetchRecommendations} />}
 
       {loading ? (
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Calculating explainable resource sharing algorithms..." size="large" />
-        </div>
+        <CardGridSkeleton count={6} columns={3} />
       ) : activeTab === 'idle' ? (
         /* Feature A: Idle Equipment Detection */
         <div className="space-y-6">

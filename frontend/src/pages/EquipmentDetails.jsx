@@ -6,7 +6,7 @@ import BookingForm from '../components/BookingForm';
 import MaintenanceModal from '../components/MaintenanceModal';
 import EquipmentModal from '../components/EquipmentModal';
 import ConfirmationModal from '../components/ConfirmationModal';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { DetailsSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import equipmentService from '../services/equipmentService';
 import bookingService from '../services/bookingService';
@@ -113,9 +113,7 @@ export const EquipmentDetails = () => {
   if (loading) {
     return (
       <AppLayout pageTitle="Equipment Specifications">
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Retrieving laboratory instrumentation data..." size="large" />
-        </div>
+        <DetailsSkeleton />
       </AppLayout>
     );
   }

@@ -2,6 +2,8 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { AppShell } from './components/AppLayout';
+import PageTransition from './components/PageTransition';
 
 // Route Guards
 import ProtectedRoute from './routes/ProtectedRoute';
@@ -48,8 +50,22 @@ export const App = () => {
         <NotificationProvider>
           <Routes>
             {/* Public Routes */}
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+            <Route
+              path="/login"
+              element={
+                <PageTransition>
+                  <Login />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <PageTransition>
+                  <Register />
+                </PageTransition>
+              }
+            />
 
             {/* Root Route */}
             <Route
@@ -61,130 +77,81 @@ export const App = () => {
               }
             />
 
-            {/* Role Dashboards */}
+            {/* Authenticated Application Shell (Persistent TopNavbar + Page Transitions) */}
             <Route
-              path="/dashboard/admin"
               element={
                 <ProtectedRoute>
+                  <AppShell />
+                </ProtectedRoute>
+              }
+            >
+              {/* Role Dashboards */}
+              <Route
+                path="/dashboard/admin"
+                element={
                   <RoleRoute allowedRoles={['admin']}>
                     <AdminDashboard />
                   </RoleRoute>
-                </ProtectedRoute>
-              }
-            />
+                }
+              />
 
-            <Route
-              path="/dashboard/faculty"
-              element={
-                <ProtectedRoute>
+              <Route
+                path="/dashboard/faculty"
+                element={
                   <RoleRoute allowedRoles={['faculty', 'admin']}>
                     <FacultyDashboard />
                   </RoleRoute>
-                </ProtectedRoute>
-              }
-            />
+                }
+              />
 
-            <Route
-              path="/dashboard/student"
-              element={
-                <ProtectedRoute>
+              <Route
+                path="/dashboard/student"
+                element={
                   <RoleRoute allowedRoles={['student', 'faculty', 'admin']}>
                     <StudentDashboard />
                   </RoleRoute>
-                </ProtectedRoute>
-              }
-            />
+                }
+              />
 
-            <Route
-              path="/dashboard/technician"
-              element={
-                <ProtectedRoute>
+              <Route
+                path="/dashboard/technician"
+                element={
                   <RoleRoute allowedRoles={['technician', 'admin']}>
                     <TechnicianDashboard />
                   </RoleRoute>
-                </ProtectedRoute>
-              }
-            />
+                }
+              />
 
-            {/* Core Operational Routes */}
-            <Route
-              path="/equipment"
-              element={
-                <ProtectedRoute>
-                  <Equipment />
-                </ProtectedRoute>
-              }
-            />
+              {/* Core Operational Routes */}
+              <Route path="/equipment" element={<Equipment />} />
+              <Route path="/equipment/:id" element={<EquipmentDetails />} />
+              <Route path="/bookings" element={<Bookings />} />
+              <Route path="/maintenance" element={<Maintenance />} />
 
-            <Route
-              path="/equipment/:id"
-              element={
-                <ProtectedRoute>
-                  <EquipmentDetails />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/bookings"
-              element={
-                <ProtectedRoute>
-                  <Bookings />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/maintenance"
-              element={
-                <ProtectedRoute>
-                  <Maintenance />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Innovation Engine & Analytics */}
-            <Route
-              path="/recommendations"
-              element={
-                <ProtectedRoute>
-                  <Recommendations />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/analytics"
-              element={
-                <ProtectedRoute>
+              {/* Innovation Engine & Analytics */}
+              <Route path="/recommendations" element={<Recommendations />} />
+              <Route
+                path="/analytics"
+                element={
                   <RoleRoute allowedRoles={['admin', 'faculty']}>
                     <Analytics />
                   </RoleRoute>
-                </ProtectedRoute>
-              }
-            />
+                }
+              />
 
-            {/* Department Management */}
-            <Route
-              path="/departments"
-              element={
-                <ProtectedRoute>
+              {/* Department Management */}
+              <Route
+                path="/departments"
+                element={
                   <RoleRoute allowedRoles={['admin', 'faculty']}>
                     <Departments />
                   </RoleRoute>
-                </ProtectedRoute>
-              }
-            />
+                }
+              />
 
-            {/* User Profile */}
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              }
-            />
+              {/* User Profile */}
+              <Route path="/profile" element={<Profile />} />
+            </Route>
 
             {/* 404 Catch-All */}
             <Route path="*" element={<Navigate to="/" replace />} />
@@ -196,4 +163,3 @@ export const App = () => {
 };
 
 export default App;
-

@@ -24,7 +24,7 @@ export const BookingCard = ({
     ['admin', 'faculty'].includes(currentUserRole) && isPending;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between">
+    <div className="bg-white rounded-2xl border border-slate-200/80 hover:border-slate-300/80 p-5 shadow-2xs hover:shadow-sm labloop-card-enter labloop-card-hover flex flex-col justify-between">
       <div>
         {/* Top bar */}
         <div className="flex items-start justify-between gap-3">

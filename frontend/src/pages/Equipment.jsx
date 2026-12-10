@@ -6,7 +6,7 @@ import SearchBar from '../components/SearchBar';
 import BookingForm from '../components/BookingForm';
 import EquipmentModal from '../components/EquipmentModal';
 import MaintenanceModal from '../components/MaintenanceModal';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { CardGridSkeleton, TableSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import useEquipment from '../hooks/useEquipment';
 import departmentService from '../services/departmentService';
@@ -179,7 +179,7 @@ export const Equipment = () => {
                 setSelectedEquipmentForEdit(null);
                 setIsEquipmentModalOpen(true);
               }}
-              className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-semibold shadow-2xs hover:shadow-xs transition-all flex items-center space-x-1.5"
+              className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-semibold shadow-2xs hover:shadow-xs labloop-btn-interactive flex items-center space-x-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>Register Equipment</span>
@@ -272,9 +272,11 @@ export const Equipment = () => {
       {error && <ErrorMessage message={error} onRetry={refetch} />}
 
       {loading ? (
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Searching equipment inventory..." size="large" />
-        </div>
+        viewMode === 'grid' ? (
+          <CardGridSkeleton count={8} columns={4} />
+        ) : (
+          <TableSkeleton rows={6} />
+        )
       ) : equipment.length === 0 ? (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center">
           <Cpu className="w-12 h-12 text-slate-300 mx-auto mb-3" />

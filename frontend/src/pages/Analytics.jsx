@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import AppLayout from '../components/AppLayout';
 import DashboardCard from '../components/DashboardCard';
 import StatusBadge from '../components/StatusBadge';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { AnalyticsSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import analyticsService from '../services/analyticsService';
 import {
@@ -66,12 +66,14 @@ export const Analytics = () => {
     fetchAnalytics();
   }, []);
 
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
   if (loading) {
     return (
       <AppLayout pageTitle="Utilization Analytics">
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Calculating laboratory utilization metrics from MongoDB data..." size="large" />
-        </div>
+        <AnalyticsSkeleton />
       </AppLayout>
     );
   }
@@ -149,6 +151,7 @@ export const Analytics = () => {
           subtitle="30-day operating window"
           icon={TrendingUp}
           color="emerald"
+          delayMs={0}
         />
         <DashboardCard
           title="Total Reservations"
@@ -156,6 +159,7 @@ export const Analytics = () => {
           subtitle={`${dashboardStats?.completedBookings || 0} completed sessions`}
           icon={Calendar}
           color="blue"
+          delayMs={40}
         />
         <DashboardCard
           title="Underutilized Assets"
@@ -163,6 +167,7 @@ export const Analytics = () => {
           subtitle="Assets with < 25% utilization"
           icon={AlertTriangle}
           color="amber"
+          delayMs={80}
         />
         <DashboardCard
           title="Equipment in Repair"
@@ -170,6 +175,7 @@ export const Analytics = () => {
           subtitle="Current maintenance downtime"
           icon={Clock}
           color="rose"
+          delayMs={120}
         />
       </div>
 
@@ -216,6 +222,9 @@ export const Analytics = () => {
                   dataKey="averageUtilization"
                   fill="#2563EB"
                   radius={[8, 8, 0, 0]}
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={550}
+                  animationEasing="ease-out"
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -258,6 +267,9 @@ export const Analytics = () => {
                   stroke="#2563EB"
                   strokeWidth={2.5}
                   dot={{ r: 4 }}
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={600}
+                  animationEasing="ease-out"
                 />
                 <Line
                   type="monotone"
@@ -266,6 +278,9 @@ export const Analytics = () => {
                   stroke="#10B981"
                   strokeWidth={2}
                   dot={{ r: 4 }}
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={600}
+                  animationEasing="ease-out"
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -295,6 +310,9 @@ export const Analytics = () => {
                   outerRadius={75}
                   paddingAngle={5}
                   dataKey="value"
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={550}
+                  animationEasing="ease-out"
                 >
                   {statusPieData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
@@ -356,7 +374,7 @@ export const Analytics = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {underutilizedList.slice(0, 5).map((item) => (
-                    <tr key={item._id} className="hover:bg-slate-50/70">
+                    <tr key={item._id} className="hover:bg-slate-50/90 transition-colors duration-150">
                       <td className="py-2.5 px-3 font-semibold text-slate-800">
                         {item.name}
                         <span className="block text-[10px] text-slate-400 font-mono">

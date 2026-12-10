@@ -79,6 +79,15 @@ export const Profile = () => {
 
   return (
     <AppLayout pageTitle="User Profile">
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+          Account & Profile Settings
+        </h2>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Manage your institutional identity, contact details, and account security credentials.
+        </p>
+      </div>
+
       {success && (
         <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center space-x-2 animate-in fade-in duration-200">
           <CheckCircle className="w-4 h-4 text-emerald-600" />
@@ -90,7 +99,7 @@ export const Profile = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Profile Card */}
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col items-center text-center">
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs labloop-card-enter flex flex-col items-center text-center">
           <div className="w-20 h-20 rounded-full bg-primary-600 text-white flex items-center justify-center font-bold text-2xl uppercase shadow-md mb-4">
             {user?.name ? user.name.charAt(0) : 'U'}
           </div>
@@ -123,7 +132,7 @@ export const Profile = () => {
         </div>
 
         {/* Edit Form */}
-        <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs">
+        <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs labloop-card-enter">
           <h3 className="text-base font-bold text-slate-900 mb-1">
             Account Information
           </h3>
@@ -216,7 +225,7 @@ export const Profile = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-semibold shadow-2xs hover:shadow-xs transition-all flex items-center space-x-1.5 disabled:opacity-50"
+                className="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-semibold shadow-2xs hover:shadow-xs labloop-btn-interactive flex items-center space-x-1.5 disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 <span>{loading ? 'Saving...' : 'Update Profile'}</span>

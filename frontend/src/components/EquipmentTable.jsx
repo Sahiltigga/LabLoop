@@ -19,7 +19,7 @@ export const EquipmentTable = ({
   }
 
   return (
-    <div className="overflow-x-auto bg-white rounded-2xl border border-slate-200/80 shadow-2xs">
+    <div className="overflow-x-auto bg-white rounded-2xl border border-slate-200/80 shadow-2xs labloop-card-enter">
       <table className="w-full text-left text-xs sm:text-sm text-slate-600">
         <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] uppercase font-semibold text-slate-500 tracking-wider">
           <tr>
@@ -39,7 +39,7 @@ export const EquipmentTable = ({
               item.availableQuantity > 0;
 
             return (
-              <tr key={item._id} className="hover:bg-slate-50/70 transition-colors">
+              <tr key={item._id} className="hover:bg-slate-50/90 transition-colors duration-150">
                 <td className="py-3.5 px-4 font-medium text-slate-900">
                   <Link
                     to={`/equipment/${item._id}`}

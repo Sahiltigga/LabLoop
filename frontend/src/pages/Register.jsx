@@ -121,7 +121,7 @@ export const Register = () => {
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="bg-white py-8 px-6 shadow-xs border border-slate-200/80 rounded-3xl sm:px-10">
+        <div className="bg-white py-8 px-6 shadow-xs border border-slate-200/80 rounded-3xl sm:px-10 labloop-card-enter">
           {error && <ErrorMessage message={error} />}
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -256,7 +256,7 @@ export const Register = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-3 py-2.5 px-4 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl shadow-md shadow-primary-500/20 hover:shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
+              className="w-full mt-3 py-2.5 px-4 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl shadow-md shadow-primary-500/20 hover:shadow-lg labloop-btn-interactive flex items-center justify-center space-x-2 disabled:opacity-50"
             >
               <UserPlus className="w-4 h-4" />
               <span>{loading ? 'Registering Account...' : 'Create Account'}</span>

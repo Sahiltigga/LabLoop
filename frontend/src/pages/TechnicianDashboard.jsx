@@ -4,7 +4,7 @@ import AppLayout from '../components/AppLayout';
 import DashboardCard from '../components/DashboardCard';
 import StatusBadge from '../components/StatusBadge';
 import MaintenanceModal from '../components/MaintenanceModal';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { DashboardSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import maintenanceService from '../services/maintenanceService';
 import {
@@ -56,9 +56,7 @@ export const TechnicianDashboard = () => {
   if (loading) {
     return (
       <AppLayout pageTitle="Technician Portal">
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Loading assigned technical work orders..." size="large" />
-        </div>
+        <DashboardSkeleton kpiCount={3} />
       </AppLayout>
     );
   }
@@ -106,6 +104,7 @@ export const TechnicianDashboard = () => {
           subtitle="Tickets requiring inspection or repair"
           icon={Wrench}
           color="amber"
+          delayMs={0}
         />
         <DashboardCard
           title="High/Critical Priority"
@@ -113,6 +112,7 @@ export const TechnicianDashboard = () => {
           subtitle="Major unit blockages"
           icon={AlertTriangle}
           color="rose"
+          delayMs={40}
         />
         <DashboardCard
           title="Resolved Repairs"
@@ -120,6 +120,7 @@ export const TechnicianDashboard = () => {
           subtitle="Equipment restored to catalog"
           icon={CheckCircle}
           color="emerald"
+          delayMs={80}
         />
       </div>
 

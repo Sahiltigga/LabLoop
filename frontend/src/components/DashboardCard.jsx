@@ -8,6 +8,7 @@ export const DashboardCard = ({
   trend,
   color = 'blue',
   onClick,
+  delayMs = 0,
 }) => {
   const colorMap = {
     blue: {
@@ -42,8 +43,9 @@ export const DashboardCard = ({
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-xs transition-all ${
-        onClick ? 'cursor-pointer hover:border-slate-300' : ''
+      style={delayMs > 0 ? { animationDelay: `${delayMs}ms` } : undefined}
+      className={`group bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-sm hover:border-slate-300/80 labloop-card-enter labloop-card-hover ${
+        onClick ? 'cursor-pointer' : ''
       }`}
     >
       <div className="flex items-center justify-between">
@@ -51,7 +53,9 @@ export const DashboardCard = ({
           {title}
         </span>
         {Icon && (
-          <div className={`p-2.5 rounded-xl ${scheme.bg} ${scheme.text}`}>
+          <div
+            className={`p-2.5 rounded-xl ${scheme.bg} ${scheme.text} transition-transform duration-200 group-hover:scale-105 group-hover:-translate-y-0.5`}
+          >
             <Icon className="w-5 h-5" />
           </div>
         )}

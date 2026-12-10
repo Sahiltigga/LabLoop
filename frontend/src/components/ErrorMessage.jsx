@@ -7,7 +7,7 @@ export const ErrorMessage = ({
   onRetry,
 }) => {
   return (
-    <div className="rounded-xl border border-red-200 bg-red-50/70 p-4 text-red-800 shadow-sm transition-all my-3">
+    <div className="rounded-xl border border-red-200 bg-red-50/70 p-4 text-red-800 shadow-xs labloop-card-enter my-3">
       <div className="flex items-start space-x-3">
         <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
         <div className="flex-1">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Calendar, Clock, AlertTriangle, CheckCircle } from 'lucide-react';
 import ErrorMessage from './ErrorMessage';
+import ModalWrapper from './ModalWrapper';
 
 export const BookingForm = ({ equipment, isOpen, onClose, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -14,7 +15,7 @@ export const BookingForm = ({ equipment, isOpen, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  if (!isOpen || !equipment) return null;
+  if (!equipment) return null;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -89,8 +90,13 @@ export const BookingForm = ({ equipment, isOpen, onClose, onSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-150">
+    <ModalWrapper
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClass="max-w-lg"
+      disableClose={loading}
+      ariaLabel="Reserve Equipment"
+    >
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
           <div>
@@ -214,22 +220,21 @@ export const BookingForm = ({ equipment, isOpen, onClose, onSuccess }) => {
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+              className="px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-xl labloop-btn-interactive"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-xl shadow-2xs hover:shadow-xs transition-all flex items-center space-x-1.5 disabled:opacity-50"
+              className="px-5 py-2 text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-xl shadow-2xs hover:shadow-xs labloop-btn-interactive flex items-center space-x-1.5 disabled:opacity-50"
             >
               <CheckCircle className="w-4 h-4" />
               <span>{loading ? 'Submitting...' : 'Confirm Request'}</span>
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </ModalWrapper>
   );
 };
 

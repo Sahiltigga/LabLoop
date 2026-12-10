@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import AppLayout from '../components/AppLayout';
 import DepartmentModal from '../components/DepartmentModal';
 import ConfirmationModal from '../components/ConfirmationModal';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { CardGridSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import departmentService from '../services/departmentService';
 import { useAuth } from '../context/AuthContext';
@@ -107,7 +107,7 @@ export const Departments = () => {
               setSelectedDeptForEdit(null);
               setIsDeptModalOpen(true);
             }}
-            className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-semibold shadow-2xs hover:shadow-xs transition-all flex items-center space-x-1.5 self-start sm:self-auto"
+            className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-semibold shadow-2xs hover:shadow-xs labloop-btn-interactive flex items-center space-x-1.5 self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             <span>Create Department</span>
@@ -118,9 +118,7 @@ export const Departments = () => {
       {error && <ErrorMessage message={error} onRetry={fetchDepartments} />}
 
       {loading ? (
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Loading institutional departments..." size="large" />
-        </div>
+        <CardGridSkeleton count={4} columns={2} />
       ) : departments.length === 0 ? (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center text-xs text-slate-400">
           No departments registered.
@@ -130,7 +128,7 @@ export const Departments = () => {
           {departments.map((dept) => (
             <div
               key={dept._id}
-              className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs flex flex-col justify-between"
+              className="bg-white rounded-3xl border border-slate-200/80 hover:border-slate-300/80 p-6 shadow-2xs hover:shadow-sm labloop-card-enter labloop-card-hover flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-2">

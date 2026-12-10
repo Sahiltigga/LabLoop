@@ -5,7 +5,7 @@ import DashboardCard from '../components/DashboardCard';
 import BookingCard from '../components/BookingCard';
 import EquipmentCard from '../components/EquipmentCard';
 import BookingForm from '../components/BookingForm';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { DashboardSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import { useAuth } from '../context/AuthContext';
 import bookingService from '../services/bookingService';
@@ -104,9 +104,7 @@ export const StudentDashboard = () => {
   if (loading) {
     return (
       <AppLayout pageTitle="Student Portal">
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Loading your laboratory workstation..." size="large" />
-        </div>
+        <DashboardSkeleton kpiCount={3} />
       </AppLayout>
     );
   }
@@ -145,7 +143,7 @@ export const StudentDashboard = () => {
           <div className="flex items-center space-x-3">
             <Link
               to="/equipment"
-              className="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-xl text-xs font-semibold shadow-xs flex items-center space-x-1.5 transition-all"
+              className="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-xl text-xs font-semibold shadow-xs flex items-center space-x-1.5 labloop-btn-interactive"
             >
               <Cpu className="w-3.5 h-3.5" />
               <span>Browse Equipment</span>
@@ -162,6 +160,7 @@ export const StudentDashboard = () => {
           subtitle="Approved or currently checked out"
           icon={CalendarCheck}
           color="emerald"
+          delayMs={0}
         />
         <DashboardCard
           title="Pending Requests"
@@ -169,6 +168,7 @@ export const StudentDashboard = () => {
           subtitle="Awaiting faculty authorization"
           icon={Clock}
           color="amber"
+          delayMs={40}
         />
         <DashboardCard
           title="Total Lifetime Bookings"
@@ -176,6 +176,7 @@ export const StudentDashboard = () => {
           subtitle="Academic project usage history"
           icon={BookOpen}
           color="blue"
+          delayMs={80}
         />
       </div>
 

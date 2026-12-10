@@ -35,7 +35,17 @@
   a[href] {
     cursor: pointer;
   }
+
+  /* Consistent accessible focus indicator */
+  :focus-visible {
+    outline: 2px solid rgba(37, 99, 235, 0.45);
+    outline-offset: 2px;
+  }
 }
+
+/* ============================================================================
+   LabLoop Reusable Motion Keyframes (GPU-composited transform + opacity only)
+   ============================================================================ */
 
 @keyframes labloopFadeIn {
   from {
@@ -46,20 +56,82 @@
   }
 }
 
+@keyframes labloopFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes labloopZoomIn {
   from {
     opacity: 0;
-    transform: scale(0.95);
+    transform: scale(0.96) translateY(-4px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes labloopZoomOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+@keyframes labloopPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes labloopCardEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes labloopSlideDown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes labloopShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 }
 
 @utility animate-in {
-  animation-duration: 150ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   animation-fill-mode: both;
 }
 
@@ -69,6 +141,79 @@
 
 @utility zoom-in-95 {
   animation-name: labloopZoomIn;
+}
+
+.labloop-page-enter {
+  animation: labloopPageEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.labloop-card-enter {
+  animation: labloopCardEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.labloop-dropdown-enter {
+  animation: labloopZoomIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.labloop-dropdown-exit {
+  animation: labloopZoomOut 140ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.labloop-backdrop-enter {
+  animation: labloopFadeIn 180ms ease-out both;
+}
+
+.labloop-backdrop-exit {
+  animation: labloopFadeOut 150ms ease-in both;
+}
+
+.labloop-slide-down {
+  animation: labloopSlideDown 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.labloop-skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: labloopShimmer 1.6s ease-in-out infinite;
+}
+
+/* Subtle interactive press micro-interaction for primary & action buttons */
+.labloop-btn-interactive {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.labloop-btn-interactive:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Subtle card elevation */
+.labloop-card-hover {
+  transition-property: border-color, box-shadow, transform;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.labloop-card-hover:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+/* Accessibility: honor user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .labloop-card-hover:hover,
+  .labloop-btn-interactive:active:not(:disabled) {
+    transform: none !important;
+  }
 }
 
 /* Custom scrollbar for clean dashboard feel */

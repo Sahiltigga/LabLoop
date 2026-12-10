@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import DashboardCard from '../components/DashboardCard';
 import StatusBadge from '../components/StatusBadge';
-import LoadingSpinner from '../components/LoadingSpinner';
+import { DashboardSkeleton } from '../components/LoadingSkeleton';
 import ErrorMessage from '../components/ErrorMessage';
 import analyticsService from '../services/analyticsService';
 import recommendationService from '../services/recommendationService';
@@ -56,9 +56,7 @@ export const AdminDashboard = () => {
   if (loading) {
     return (
       <AppLayout pageTitle="Institution Administration">
-        <div className="py-20 flex justify-center">
-          <LoadingSpinner message="Aggregating institutional laboratory statistics..." size="large" />
-        </div>
+        <DashboardSkeleton kpiCount={4} />
       </AppLayout>
     );
   }
@@ -86,14 +84,14 @@ export const AdminDashboard = () => {
           <div className="flex flex-wrap gap-2.5">
             <Link
               to="/recommendations"
-              className="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-xl text-xs font-semibold shadow-xs flex items-center space-x-1.5 transition-all"
+              className="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-xl text-xs font-semibold shadow-xs flex items-center space-x-1.5 labloop-btn-interactive"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Intelligence Engine</span>
             </Link>
             <Link
               to="/equipment"
-              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all"
+              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-semibold flex items-center space-x-1.5 labloop-btn-interactive"
             >
               <Cpu className="w-3.5 h-3.5" />
               <span>Catalog</span>
@@ -110,6 +108,7 @@ export const AdminDashboard = () => {
           subtitle={`${stats?.availableEquipment || 0} currently usable`}
           icon={Cpu}
           color="blue"
+          delayMs={0}
         />
         <DashboardCard
           title="Active Bookings"
@@ -117,6 +116,7 @@ export const AdminDashboard = () => {
           subtitle={`${stats?.pendingBookings || 0} pending review`}
           icon={CalendarCheck}
           color="emerald"
+          delayMs={40}
         />
         <DashboardCard
           title="Equipment in Service"
@@ -124,6 +124,7 @@ export const AdminDashboard = () => {
           subtitle="Under repair / maintenance"
           icon={Wrench}
           color="rose"
+          delayMs={80}
         />
         <DashboardCard
           title="Avg Utilization Rate"
@@ -131,6 +132,7 @@ export const AdminDashboard = () => {
           subtitle={`${stats?.underutilizedCount || 0} underutilized assets`}
           icon={TrendingUp}
           color="amber"
+          delayMs={120}
         />
       </div>
 

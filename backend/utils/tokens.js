@@ -3,9 +3,7 @@ const jwt = require('jsonwebtoken');
 
 const REFRESH_COOKIE_NAME = 'refreshToken';
 
-/**
- * Parse duration strings (e.g., '10m', '7d', '24h', '60s') into milliseconds.
- */
+
 const parseDurationToMs = (durationStr, fallbackMs) => {
   if (!durationStr || typeof durationStr !== 'string') return fallbackMs;
   const match = durationStr.trim().match(/^(\d+)([smhd])$/i);
@@ -38,10 +36,7 @@ const getRefreshSecret = () => {
   return secret;
 };
 
-/**
- * Generate a short-lived signed JWT access token (~10 minutes).
- * Payload includes user ID, role, and token type.
- */
+
 const generateAccessToken = (user) => {
   const expiresIn = process.env.ACCESS_TOKEN_EXPIRES || '10m';
   return jwt.sign(
@@ -55,9 +50,7 @@ const generateAccessToken = (user) => {
   );
 };
 
-/**
- * Generate a longer-lived signed JWT refresh token (7 days) with unique jti.
- */
+
 const generateRefreshToken = (user) => {
   const expiresIn = process.env.REFRESH_TOKEN_EXPIRES || '7d';
   const jti = crypto.randomUUID();
@@ -73,9 +66,7 @@ const generateRefreshToken = (user) => {
   );
 };
 
-/**
- * Verify JWT access token and validate token type claim.
- */
+
 const verifyAccessToken = (token) => {
   const decoded = jwt.verify(token, getAccessSecret());
   if (decoded.type !== 'access') {
@@ -86,9 +77,7 @@ const verifyAccessToken = (token) => {
   return decoded;
 };
 
-/**
- * Verify JWT refresh token and validate token type claim.
- */
+
 const verifyRefreshToken = (token) => {
   const decoded = jwt.verify(token, getRefreshSecret());
   if (decoded.type !== 'refresh') {
@@ -99,16 +88,12 @@ const verifyRefreshToken = (token) => {
   return decoded;
 };
 
-/**
- * Hash a raw token using SHA-256 before storing or querying in MongoDB.
- */
+
 const hashToken = (rawToken) => {
   return crypto.createHash('sha256').update(rawToken).digest('hex');
 };
 
-/**
- * Compute Date object for refresh token expiration in MongoDB.
- */
+
 const getRefreshExpiryDate = () => {
   const ttlMs = parseDurationToMs(
     process.env.REFRESH_TOKEN_EXPIRES || '7d',
@@ -117,11 +102,7 @@ const getRefreshExpiryDate = () => {
   return new Date(Date.now() + ttlMs);
 };
 
-/**
- * Build cookie options matching environment security requirements.
- * Development: httpOnly, secure: false, sameSite: 'lax', path: '/api/auth'
- * Production:  httpOnly, secure: true, sameSite: 'none', path: '/api/auth'
- */
+
 const getRefreshCookieOptions = () => {
   const isProduction = process.env.NODE_ENV === 'production';
   const maxAge = parseDurationToMs(
@@ -138,9 +119,7 @@ const getRefreshCookieOptions = () => {
   };
 };
 
-/**
- * Clear refresh cookie using matching attributes (omitting maxAge/expires).
- */
+
 const getClearRefreshCookieOptions = () => {
   const { httpOnly, secure, sameSite, path } = getRefreshCookieOptions();
   return { httpOnly, secure, sameSite, path };

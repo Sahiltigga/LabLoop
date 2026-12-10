@@ -63,12 +63,12 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Check whether a string is already a valid bcrypt hash
+
 userSchema.statics.isBcryptHash = function (value) {
   return typeof value === 'string' && BCRYPT_HASH_REGEX.test(value);
 };
 
-// Hash password before saving if modified and not already a bcrypt hash
+
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) {
     return;
@@ -80,7 +80,6 @@ userSchema.pre('save', async function () {
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Compare submitted plaintext password against stored bcrypt hash
 userSchema.methods.comparePassword = async function (enteredPassword) {
   if (!enteredPassword || !this.password) {
     return false;

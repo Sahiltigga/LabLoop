@@ -10,7 +10,7 @@ export const RecommendationCard = ({
   const score = isMatch ? recommendation.score : recommendation.idleScore;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between relative overflow-hidden">
+    <div className="bg-white rounded-2xl border border-slate-200/80 hover:border-slate-300/80 p-5 shadow-2xs hover:shadow-sm labloop-card-enter labloop-card-hover flex flex-col justify-between relative overflow-hidden">
       {/* Top Tag & Score Badge */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center space-x-1.5 text-xs font-semibold text-primary-600 bg-primary-50 px-2.5 py-1 rounded-lg">
